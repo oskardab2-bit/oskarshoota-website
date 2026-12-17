@@ -12,7 +12,7 @@ STATIC = {  # einmalig geladene Bilder
     "about/cert3.jpg": ("https://cdn.sumup.store/shops/71325985/settings/th1024/3bbd5c23-8d36-4356-b41c-f1356269f933.jpeg", 800),
     "about/cert4.jpg": ("https://cdn.sumup.store/shops/71325985/settings/th1024/ad5bd7ca-e22a-407e-ac8a-8ac14fd28f7b.jpeg", 800),
 }
-for vid in ["WqnUEQcCzEQ", "1idfAXSg4TI", "7HkOQiWDvoI", "gfKv2TBMo3Y", "VdUY7wLOW5I", "ZvBTj_SvRoU", "aUiBYLatuAU"]:
+for vid in ["OP9z6SPnJY4", "WqnUEQcCzEQ", "1idfAXSg4TI", "7HkOQiWDvoI", "gfKv2TBMo3Y", "VdUY7wLOW5I", "ZvBTj_SvRoU", "aUiBYLatuAU"]:
     STATIC[f"beats/{vid}.jpg"] = (f"https://i.ytimg.com/vi/{vid}/mqdefault.jpg", 320)
 
 
