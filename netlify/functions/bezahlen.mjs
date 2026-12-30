@@ -20,7 +20,7 @@ export default async req => {
   const s = {
     mode: 'payment', customer: kunde, locale: 'de', client_reference_id: a.id, metadata: { auftrag: a.id },
     line_items: [{ quantity: 1, price_data: { currency: 'eur', unit_amount: Math.round(p.preis * 100), product_data: { name, ...(p.zusatz ? { description: p.zusatz } : {}) } } }],
-    payment_intent_data: { description: `${name} – ${a.name}`, statement_descriptor_suffix: 'OSKARSHOOTA', metadata: { auftrag: a.id } },
+    payment_intent_data: { description: `${name} – ${a.name}`, statement_descriptor_suffix: 'OSKARSHOOTA', receipt_email: a.mail, metadata: { auftrag: a.id } },
     branding_settings: { display_name: 'oskarshoota', button_color: '#39ff14' },  // das Stripe-Konto gehört auch zum Big-Cartel-Shop
     success_url: `${seite}/danke.html`, cancel_url: `${seite}/bestellen.html?produkt=${a.produkt}&zurueck=1`,
   };

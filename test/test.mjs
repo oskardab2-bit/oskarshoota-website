@@ -26,7 +26,7 @@ const a = await voll({}, 25); ok((await post('/api/bezahlen', { id: a.id, u: 'f'
 r = await post('/api/bezahlen', { id: a.id, u: a.u, preis: 1 }); const s = stripeRufe.at(-1).p;
 ok(r.s === 200 && r.j.url.includes('/kasse'), 'Bezahlseite öffnet sich'); ok(s['line_items[0][price_data][unit_amount]'] === '10000' && s['line_items[0][price_data][currency]'] === 'eur', 'Preis kommt vom Server: 100 €');
 ok(['card', 'paypal', 'klarna', 'customer_balance'].every((z, i) => s[`allowed_payment_method_types[${i}]`] === z) && s['payment_method_options[customer_balance][bank_transfer][eu_bank_transfer][country]'] === 'DE', 'Karte/Apple Pay, PayPal, Klarna, Überweisung angefragt');
-ok(s['branding_settings[display_name]'] === 'oskarshoota', 'an der Kasse steht oskarshoota');
+ok(s['branding_settings[display_name]'] === 'oskarshoota', 'an der Kasse steht oskarshoota'); ok(s['payment_intent_data[receipt_email]'] === 'kunde@example.com', 'Kunde bekommt einen Beleg per E-Mail');
 schalter.ablehnen = 'payment_method_options'; r = await post('/api/bezahlen', { id: a.id, u: a.u }); schalter.ablehnen = '';
 ok(r.s === 200 && !stripeRufe.at(-1).p['allowed_payment_method_types[0]'], 'Überweisung noch nicht frei: Bezahlen geht trotzdem'); ok(stripeRufe.filter(x => x.pfad === 'customers').length === 1, 'Kunde nur einmal angelegt');
 
