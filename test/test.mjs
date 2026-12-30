@@ -47,5 +47,5 @@ const k = process.env.STRIPE_SECRET_KEY; delete process.env.STRIPE_SECRET_KEY; a
 
 // Startseite und Bestellseite zeigen dieselben Preise
 const idx = await readFile(new URL('../public/index.html', import.meta.url), 'utf8');
-for (const [id, p] of Object.entries(PRODUKTE)) ok(id === 'beat' ? idx.includes(`<div class="price">${p.preis} €`) : new RegExp(`id:'${id}',n:'[^']+',p:${p.preis},`).test(idx), `Preis auf der Startseite stimmt: ${p.name} ${p.preis} €`);
+for (const [id, p] of Object.entries(PRODUKTE)) if (id !== 'test') ok(id === 'beat' ? idx.includes(`<div class="price">${p.preis} €`) : new RegExp(`id:'${id}',n:'[^']+',p:${p.preis},`).test(idx), `Preis auf der Startseite stimmt: ${p.name} ${p.preis} €`);
 console.error = log; console.log(schlecht ? `FEHLER: ${schlecht}` : 'ALLES OK'); server.close(); server.closeAllConnections(); process.exitCode = schlecht ? 1 : 0;

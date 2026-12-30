@@ -6,6 +6,7 @@ export const PRODUKTE = {
   mix:      { name: 'Mix & Master', zusatz: '1 Track', preis: 100, stems: true },
   podcast:  { name: 'Podcast', preis: 100, termin: true },
   beat:     { name: 'Beat', zusatz: 'Normal License (mp3)', preis: 20, ohneDateien: true },
+  test:     { name: 'Testkauf', zusatz: 'nur zum Prüfen, nirgends verlinkt', preis: 1, stems: true },
 };
 export const MAX_DATEIEN = 25;
 export const MAX_ZEILEN = 500;
