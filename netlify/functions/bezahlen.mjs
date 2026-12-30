@@ -22,7 +22,7 @@ export default async req => {
     line_items: [{ quantity: 1, price_data: { currency: 'eur', unit_amount: Math.round(p.preis * 100), product_data: { name, ...(p.zusatz ? { description: p.zusatz } : {}) } } }],
     payment_intent_data: { description: `${name} – ${a.name}`, statement_descriptor_suffix: 'OSKARSHOOTA', receipt_email: a.mail, metadata: { auftrag: a.id } },
     branding_settings: { display_name: 'oskarshoota', button_color: '#39ff14' },  // das Stripe-Konto gehört auch zum Big-Cartel-Shop
-    success_url: `${seite}/danke.html`, cancel_url: `${seite}/bestellen.html?produkt=${a.produkt}&zurueck=1`,
+    success_url: `${seite}/danke.html?nr=${a.id}`, cancel_url: `${seite}/bestellen.html?produkt=${a.produkt}&zurueck=1`,
   };
   // Karte bringt Apple Pay und Google Pay mit, customer_balance ist die Überweisung
   const arten = (process.env.ZAHLARTEN || 'card,paypal,klarna,customer_balance').split(',').map(x => x.trim());

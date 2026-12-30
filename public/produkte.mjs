@@ -16,3 +16,9 @@ export const MAX_GESAMT = 3 * 1024 * 1024 * 1024;  // je Auftrag
 export const ENDUNGEN = ['wav', 'aif', 'aiff', 'flac', 'mp3', 'm4a', 'aac', 'ogg'];
 export const endung = n => (/\.([a-z0-9]+)$/i.exec(n) || [])[1]?.toLowerCase() || '';
 export const zeilen = t => t === '' ? 0 : t.split('\n').length;
+// Erklärungen zum Widerrufsrecht (§ 356 Abs. 5 und 6 BGB). Wortlaut steht auch in der Bestätigungs-E-Mail.
+export const FRIST_TAGE = 15;
+export const EINWILLIGUNG = {
+  dienst: 'Ich verlange ausdrücklich, dass du schon vor Ablauf der 14-tägigen Widerrufsfrist mit der Arbeit beginnst. Ich weiß, dass mein Widerrufsrecht erlischt, sobald du die Leistung vollständig erbracht hast, und dass ich bei einem Widerruf vorher die bis dahin erbrachte Arbeit anteilig bezahle.',
+  digital: 'Ich stimme ausdrücklich zu, dass du den Beat schon vor Ablauf der 14-tägigen Widerrufsfrist lieferst. Ich weiß, dass ich dadurch mit Beginn der Lieferung mein Widerrufsrecht verliere.',
+};

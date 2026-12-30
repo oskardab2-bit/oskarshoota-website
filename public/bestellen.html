@@ -67,6 +67,8 @@ progress{grid-column:1/-1;width:100%;height:6px;appearance:none;border:0;border-
 .arten{margin:-10px 0 0;text-align:center;font-size:14px;color:var(--mute)}
 .frage{margin:24px 0 0;text-align:center;color:var(--mute)}.hin{font-size:14px;color:var(--mute);margin:0}
 @media(max-width:600px){.two{grid-template-columns:1fr}}
+.summe{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 16px;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:14px 16px;font-weight:600}.summe small{grid-column:1/-1;font-weight:400;color:var(--mute)}
+.ja{display:grid;grid-template-columns:24px minmax(0,1fr);gap:12px;font-weight:400;font-size:15px;align-items:start;cursor:pointer}.ja input{width:24px;height:24px;min-height:0;margin:0;padding:0;accent-color:#178f00}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -100,6 +102,11 @@ progress{grid-column:1/-1;width:100%;height:6px;appearance:none;border:0;border-
    <label><span id="lWunsch">Wie soll es klingen? <i>(optional)</i></span><textarea id="wunsch"></textarea></label><div class="zahl" id="zWunsch" aria-live="polite"></div>
    <label id="lReferenz"><span>Referenzsong als Link <i>(optional)</i></span><input id="referenz" type="url" inputmode="url" placeholder="https://" maxlength="500"></label>
   </fieldset>
+  <fieldset><legend>Prüfen und kaufen</legend>
+   <div class="summe"><span id="sName"></span><b id="sPreis"></b><small>Gesamtpreis, weitere Kosten entstehen nicht</small></div>
+   <label class="ja"><input type="checkbox" id="agb"><span>Ich akzeptiere die <a href="agb.html" target="_blank">AGB</a> und habe die <a href="widerruf.html" target="_blank">Widerrufsbelehrung</a> gelesen.</span></label>
+   <label class="ja"><input type="checkbox" id="sofort"><span><span id="sofortText"></span> <i>(freiwillig, sonst geht es erst nach 14 Tagen los)</i></span></label>
+  </fieldset>
   <p class="meld rot" id="fehler" role="alert"></p>
   <button class="btn green" id="kaufen" type="submit">Kaufen</button>
   <p class="arten">Im nächsten Schritt wählst du: Apple Pay, PayPal, Klarna, Karte oder Überweisung.</p>
@@ -108,13 +115,14 @@ progress{grid-column:1/-1;width:100%;height:6px;appearance:none;border:0;border-
  <p class="frage">Noch Fragen? <a href="https://wa.me/4917632614165">Schreib mir per WhatsApp</a> oder an <a href="mailto:Tontechnikdabrowski@gmail.com">Tontechnikdabrowski@gmail.com</a>.</p>
 </main></div>
 <script type="module">
-import { PRODUKTE, MAX_DATEIEN, MAX_ZEILEN, MAX_ZEICHEN, MAX_DATEI, MAX_GESAMT, ENDUNGEN, endung, zeilen } from './produkte.mjs';
+import { PRODUKTE, MAX_DATEIEN, MAX_ZEILEN, MAX_ZEICHEN, MAX_DATEI, MAX_GESAMT, ENDUNGEN, endung, zeilen, EINWILLIGUNG, FRIST_TAGE } from './produkte.mjs';
 const $=id=>document.getElementById(id), q=new URLSearchParams(location.search);
 const art=Object.hasOwn(PRODUKTE,q.get('produkt'))?q.get('produkt'):'mix', p=PRODUKTE[art], beat=art==='beat'?(q.get('titel')||'').slice(0,200):'';
-const euro=p.preis.toLocaleString('de-DE')+' €', knopf='Kaufen · '+euro;
+const euro=p.preis.toLocaleString('de-DE')+' €', knopf='Jetzt kaufen';
 document.title=p.name+' – oskarshoota';
 $('titel').textContent=p.name;$('zusatz').textContent=beat||p.zusatz||'';if(beat&&p.zusatz)$('zusatz').textContent=beat+' · '+p.zusatz;
 $('preis').textContent=euro;$('kaufen').textContent=knopf;
+$('sName').textContent=beat?'Beat: '+beat:p.name+(p.zusatz?' ('+p.zusatz+')':'');$('sPreis').textContent=euro;$('sofortText').textContent=p.ohneDateien?EINWILLIGUNG.digital:EINWILLIGUNG.dienst;
 $('lTitel').hidden=!p.stems;$('lTermin').hidden=!p.termin;$('dateien').hidden=!!p.ohneDateien;$('wie').hidden=!!p.ohneDateien;$('lReferenz').hidden=!p.stems;
 if(p.termin){$('termin').min=new Date().toISOString().slice(0,10);$('dLegende').textContent='Audiodateien (optional)';$('lWunsch').firstChild.textContent='Was hast du vor? '}
 const mb=n=>(n/1048576).toLocaleString('de-DE',{maximumFractionDigits:1})+' MB';
@@ -158,7 +166,9 @@ $('f').addEventListener('submit',async e=>{e.preventDefault();if(beschaeftigt)re
  if(document.querySelector('.zahl.zu')){zeig('Der Text ist zu lang. Möglich sind '+MAX_ZEILEN+' Zeilen.');return}
  if(p.stems&&!dateien.length&&!w('dateilink')){zeig('Bitte lade deine Audiodateien hoch oder gib einen Link dazu an.');return}
  if(dateien.reduce((s,d)=>s+d.file.size,0)>MAX_GESAMT){zeig('Zusammen sind höchstens 3 GB möglich. Schick mir größere Projekte bitte als Link.');return}
- const daten={produkt:art,name:w('name'),mail:w('mail'),telefon:w('telefon'),titel:beat||w('songtitel'),termin:w('termin'),bemerkungen:$('bemerkungen').value,wunsch:$('wunsch').value,referenz:w('referenz'),dateilink:w('dateilink'),dateien:dateien.map(d=>({name:d.file.name,groesse:d.file.size}))};
+ if(!$('agb').checked){zeig('Bitte akzeptiere die AGB und bestätige, dass du die Widerrufsbelehrung gelesen hast.');$('agb').focus({preventScroll:true});return}
+ if(p.termin&&!$('sofort').checked&&(new Date(w('termin'))-Date.now())/864e5<FRIST_TAGE){zeig('Dein Wunschtermin liegt noch in der Widerrufsfrist. Setz bitte auch den zweiten Haken oder wähle einen Termin in mehr als 14 Tagen.');$('sofort').focus({preventScroll:true});return}
+ const daten={produkt:art,agb:$('agb').checked,sofort:$('sofort').checked,name:w('name'),mail:w('mail'),telefon:w('telefon'),titel:beat||w('songtitel'),termin:w('termin'),bemerkungen:$('bemerkungen').value,wunsch:$('wunsch').value,referenz:w('referenz'),dateilink:w('dateilink'),dateien:dateien.map(d=>({name:d.file.name,groesse:d.file.size}))};
  const stempel=JSON.stringify(daten);
  beschaeftigt=true;$('kaufen').disabled=true;$('kaufen').textContent='Einen Moment …';
  try{
@@ -178,7 +188,8 @@ addEventListener('pageshow',e=>{if(e.persisted){$('kaufen').disabled=false;$('ka
  <div class="wrap">
   <div><h3>Impressum</h3><p>Tontechnik Dabrowski · Oskar Dabrowski<br>Idastraße 8, 44388 Dortmund<br>Tontechnikdabrowski@gmail.com · +49 176 32614165</p></div>
   <div><h3>oskarshoota</h3><p>Producer &amp; Engineer aus NRW<br>© 2026 Tontechnik Dabrowski</p></div>
-  <div><h3>Links</h3><p><a href="datenschutz.html">Datenschutz</a><br><a href="https://takezaudio.netlify.app/">Takez Audio Plugins</a></p></div>
+  <div><h3>Rechtliches</h3><p><a href="agb.html">AGB</a><br><a href="widerruf.html">Widerrufsbelehrung</a><br><a href="datenschutz.html">Datenschutz</a></p><p style="margin-top:12px"><a class="btn ghost" href="widerrufen.html">Vertrag widerrufen</a></p></div>
+  <div><h3>Mehr</h3><p><a href="index.html">Startseite</a><br><a href="https://takezaudio.netlify.app/">Takez Audio Plugins</a></p></div>
  </div>
 </footer>
 </body>

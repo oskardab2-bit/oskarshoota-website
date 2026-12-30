@@ -4,7 +4,7 @@ export const PORT = Number(process.env.PORT || 8140), B = `http://localhost:${PO
 Object.assign(process.env, { R2_URL: `${B}/s3/stems`, R2_ACCESS_KEY_ID: 'testkey', R2_SECRET_ACCESS_KEY: 'testsecret', STRIPE_SECRET_KEY: 'sk_test_lokal', STRIPE_WEBHOOK_SECRET: 'whsec_lokal', STRIPE_API: `${B}/stripe`, URL: B });
 const { link } = await import('../netlify/lib/speicher.mjs');
 export const speicher = new Map(), stripeRufe = [], meldungen = [], schalter = { putFehler: 0, ablehnen: '', meldungKaputt: false };
-const fns = []; for (const n of ['auftrag-start', 'bezahlen', 'stripe-webhook', 'auftrag']) { const m = await import(`../netlify/functions/${n}.mjs`); fns.push([m.config.path, m.default]); }
+const fns = []; for (const n of ['auftrag-start', 'bezahlen', 'stripe-webhook', 'auftrag', 'widerruf']) { const m = await import(`../netlify/functions/${n}.mjs`); fns.push([m.config.path, m.default]); }
 export async function webhook(sitzung, typ = 'checkout.session.completed', status = 'paid', { geheim = 'whsec_lokal', t = Math.floor(Date.now() / 1000) } = {}) {
   const text = JSON.stringify({ type: typ, created: t, data: { object: { id: sitzung.id, payment_status: status, amount_total: Number(sitzung['line_items[0][price_data][unit_amount]']), metadata: { auftrag: sitzung['metadata[auftrag]'] } } } });
   return fetch(`${B}/api/stripe-webhook`, { method: 'POST', body: text, headers: { 'stripe-signature': `t=${t},v1=${createHmac('sha256', geheim).update(`${t}.${text}`).digest('hex')}` } });

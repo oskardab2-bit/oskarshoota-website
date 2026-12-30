@@ -1,6 +1,7 @@
 // Schritt 1: Angaben prüfen, Auftrag anlegen, Upload-Links für die Audiodateien ausgeben
 import { randomUUID } from 'node:crypto';
-import { PRODUKTE, MAX_DATEIEN, MAX_ZEILEN, MAX_ZEICHEN, MAX_DATEI, MAX_GESAMT, ENDUNGEN, endung, zeilen } from '../../public/produkte.mjs';
+import { PRODUKTE, MAX_DATEIEN, MAX_ZEILEN, MAX_ZEICHEN, MAX_DATEI, MAX_GESAMT, ENDUNGEN, endung, zeilen, FRIST_TAGE } from '../../public/produkte.mjs';
+import { STAND } from '../lib/recht.mjs';
 import { bereit, link, speichern, unterschrift, json, fehler } from '../lib/speicher.mjs';
 
 const text = (v, max) => String(v ?? '').replace(/\r\n?/g, '\n').replace(/[\u0000-\u0008\u000b-\u001f]/g, '').trim().slice(0, max);
@@ -14,9 +15,12 @@ export default async req => {
   if (!p) return fehler('Dieses Angebot gibt es nicht.');
   const a = { produkt: b.produkt, name: text(b.name, 120), mail: text(b.mail, 200), telefon: text(b.telefon, 60), titel: text(b.titel, 200),
     termin: /^\d{4}-\d{2}-\d{2}$/.test(b.termin || '') ? b.termin : '', referenz: url(b.referenz), dateilink: url(b.dateilink) };
+  if (b.agb !== true) return fehler('Bitte akzeptiere die AGB und bestätige, dass du die Widerrufsbelehrung gelesen hast.');
+  a.sofort = b.sofort === true;
   if (!a.name) return fehler('Bitte gib deinen Namen an.');
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(a.mail)) return fehler('Bitte gib eine gültige E-Mail-Adresse an.');
   if (a.referenz === null || a.dateilink === null) return fehler('Links müssen mit https:// beginnen.');
+  if (p.termin && !a.sofort && (!a.termin || (new Date(a.termin) - Date.now()) / 864e5 < FRIST_TAGE)) return fehler('Dein Wunschtermin liegt noch in der Widerrufsfrist. Setz bitte auch den zweiten Haken oder wähle einen späteren Termin.');
   for (const f of ['bemerkungen', 'wunsch']) {
     const t = text(b[f], MAX_ZEICHEN + 1);
     if (zeilen(t) > MAX_ZEILEN || t.length > MAX_ZEICHEN) return fehler(`Der Text ist zu lang. Möglich sind ${MAX_ZEILEN} Zeilen.`);
@@ -37,7 +41,7 @@ export default async req => {
     dateien.push({ name, groesse: g, key: `${String(i + 1).padStart(2, '0')}-${name.normalize('NFKD').replace(/[^\w.-]+/g, '_').slice(-100)}` });
   }
   if (summe > MAX_GESAMT) return fehler('Zusammen sind höchstens 3 GB möglich. Schick mir größere Projekte bitte als Link.');
-  await speichern(`neu/${id}/auftrag.json`, { id, ...a, preis: p.preis, dateien, angelegt: new Date().toISOString(), status: 'offen' });
+  await speichern(`neu/${id}/auftrag.json`, { id, ...a, preis: p.preis, dateien, agbStand: STAND, angelegt: new Date().toISOString(), status: 'offen' });
   return json({ id, u: unterschrift(id, 'kunde'), uploads: dateien.map(d => link('PUT', `neu/${id}/${d.key}`, { sekunden: 12 * 3600, header: { 'content-type': 'application/octet-stream' } })) });
 };
 export const config = { path: '/api/auftrag-start', rateLimit: { windowLimit: 10, windowSize: 60, aggregateBy: ['ip', 'domain'] } };

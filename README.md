@@ -22,3 +22,9 @@ Einrichtung:
 1. **R2:** Bucket anlegen (nicht öffentlich). CORS: Origin `https://oskarshoota.netlify.app`, Methode `PUT`, Header `content-type`. Löschregeln: `neu/` nach 14 Tagen, `bezahlt/` nach 90 Tagen. API-Token nur für diesen Bucket, „Object Read & Write“.
 2. **Stripe:** Karten, Apple Pay, PayPal, Klarna und Banküberweisung einschalten, dazu E-Mail-Belege. Webhook auf `https://oskarshoota.netlify.app/api/stripe-webhook` mit `checkout.session.completed` und `checkout.session.async_payment_succeeded`.
 3. **Netlify:** Formularerkennung einschalten, E-Mail-Benachrichtigung für `auftrag`. Umgebungsvariablen: `R2_URL` (S3 API mit Bucket), `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`. Nie ins Repo schreiben.
+
+## AGB, Widerruf und Bestätigungsmails
+
+- Texte stehen in `netlify/lib/recht.mjs`. Nach Änderungen `node werkzeug/recht.mjs` ausführen, das baut `agb.html` und `widerruf.html` neu. Den Wortlaut der Widerrufsbelehrung nicht ändern, er ist das gesetzliche Muster (Anlage 1 zu Art. 246a EGBGB).
+- `public/widerrufen.html` und `netlify/functions/widerruf.mjs` sind die Widerrufsfunktion nach § 356a BGB.
+- Bestätigungen an Kunden gehen über Gmail. Dafür in Netlify `MAIL_USER` und `MAIL_APP_PASSWORT` (Google-App-Passwort) eintragen. Ohne diese Werte erinnert die Benachrichtigung daran, sie von Hand zu schicken.

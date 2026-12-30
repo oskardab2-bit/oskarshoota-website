@@ -53,19 +53,22 @@ main{max-width:760px;margin:0 auto}main h1{font-size:clamp(32px,5vw,52px);font-w
 </nav>
 <div class="band"><main>
  <h1>Danke, dein Auftrag ist da.</h1>
- <p>Bezahlt? Dann habe ich deine Angaben und Dateien und melde mich bei dir. Eine Bestätigung kommt per E-Mail.</p>
+ <p>Bezahlt? Dann habe ich deine Angaben und Dateien und melde mich bei dir. Beleg und Bestätigung bekommst du per E-Mail.</p>
  <p>Du hast Überweisung gewählt? Dann lege ich los, sobald das Geld angekommen ist. Das dauert meistens ein bis zwei Werktage.</p>
+ <p id="nr" hidden>Deine Auftragsnummer: <b></b></p>
  <p>Fehlt noch etwas? <a href="https://wa.me/4917632614165">Schreib mir per WhatsApp</a> oder an <a href="mailto:Tontechnikdabrowski@gmail.com">Tontechnikdabrowski@gmail.com</a>.</p>
  <p style="margin-top:28px"><a class="btn" href="index.html">Zur Startseite</a></p>
 </main></div>
 <!-- Benachrichtigung an Oskar: wird nur vom Server ausgefüllt (netlify/functions/stripe-webhook.mjs) -->
-<form name="auftrag" data-netlify="true" hidden><input type="hidden" name="subject"><input name="Angebot"><input name="Kunde"><input name="Betrag"><input name="Dateien"><input name="Auftrag"></form>
-<script>try{Object.keys(sessionStorage).filter(k=>k.startsWith('bezahlen-')).forEach(k=>sessionStorage.removeItem(k))}catch{}</script>
+<form name="auftrag" data-netlify="true" hidden><input type="hidden" name="subject"><input name="Angebot"><input name="Kunde"><input name="Betrag"><input name="Dateien"><input name="Beginn"><input name="Bestätigung"><input name="Auftrag"></form>
+<script>{const n=new URLSearchParams(location.search).get('nr');if(n&&/^[a-z0-9-]{10,40}$/.test(n)){const e=document.getElementById('nr');e.lastElementChild.textContent=n;e.hidden=false}}
+try{Object.keys(sessionStorage).filter(k=>k.startsWith('bezahlen-')).forEach(k=>sessionStorage.removeItem(k))}catch{}</script>
 <footer>
  <div class="wrap">
   <div><h3>Impressum</h3><p>Tontechnik Dabrowski · Oskar Dabrowski<br>Idastraße 8, 44388 Dortmund<br>Tontechnikdabrowski@gmail.com · +49 176 32614165</p></div>
   <div><h3>oskarshoota</h3><p>Producer &amp; Engineer aus NRW<br>© 2026 Tontechnik Dabrowski</p></div>
-  <div><h3>Links</h3><p><a href="datenschutz.html">Datenschutz</a><br><a href="https://takezaudio.netlify.app/">Takez Audio Plugins</a></p></div>
+  <div><h3>Rechtliches</h3><p><a href="agb.html">AGB</a><br><a href="widerruf.html">Widerrufsbelehrung</a><br><a href="datenschutz.html">Datenschutz</a></p><p style="margin-top:12px"><a class="btn ghost" href="widerrufen.html">Vertrag widerrufen</a></p></div>
+  <div><h3>Mehr</h3><p><a href="index.html">Startseite</a><br><a href="https://takezaudio.netlify.app/">Takez Audio Plugins</a></p></div>
  </div>
 </footer>
 </body>

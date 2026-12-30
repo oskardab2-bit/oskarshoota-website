@@ -1,6 +1,8 @@
 // Stripe meldet die Zahlung: Dateien dauerhaft ablegen und Oskar Bescheid geben
 import { PRODUKTE } from '../../public/produkte.mjs';
 import { laden, speichern, kopieren, loeschen, groesse, unterschrift } from '../lib/speicher.mjs';
+import { sende, melde } from '../lib/post.mjs';
+import { bestaetigung } from '../lib/recht.mjs';
 import { pruefeWebhook } from '../lib/stripe.mjs';
 
 export default async req => {
@@ -19,10 +21,15 @@ export default async req => {
     await speichern(`bezahlt/${id}/auftrag.json`, a);
   }
   const seite = (process.env.URL || new URL(req.url).origin).replace(/\/$/, '');
-  const r = await fetch(seite + '/', { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({
-    'form-name': 'auftrag', subject: `Bezahlt: ${PRODUKTE[a.produkt].name} von ${a.name}`, Angebot: PRODUKTE[a.produkt].name, Kunde: a.name, Betrag: `${a.betrag} €`,
-    Dateien: String(a.dateien.length), Auftrag: `${seite}/api/auftrag?id=${id}&u=${unterschrift(id, 'oskar')}` }) });
-  if (!r.ok) return new Response('Benachrichtigung fehlgeschlagen', { status: 500 });  // Stripe versucht es dann wieder
+  if (!a.bestaetigt) { // Vertragsbestätigung mit AGB und Widerrufsbelehrung (§ 312f BGB)
+    a.bestaetigt = await sende({ an: a.mail, ...bestaetigung(a, PRODUKTE[a.produkt]) });
+    await speichern(`bezahlt/${id}/auftrag.json`, a);
+  }
+  const ok = await melde(seite, 'auftrag', { subject: `Bezahlt: ${PRODUKTE[a.produkt].name} von ${a.name}`, Angebot: PRODUKTE[a.produkt].name, Kunde: a.name, Betrag: `${a.betrag} €`, Dateien: String(a.dateien.length),
+    Beginn: a.sofort ? 'Du darfst sofort anfangen.' : 'ACHTUNG: erst nach Ablauf der 14-tägigen Widerrufsfrist anfangen.',
+    Bestätigung: a.bestaetigt ? 'Ging automatisch an den Kunden.' : 'ACHTUNG: Ging nicht automatisch raus. Text auf der Auftragsseite kopieren und dem Kunden schicken, bevor du anfängst.',
+    Auftrag: `${seite}/api/auftrag?id=${id}&u=${unterschrift(id, 'oskar')}` });
+  if (!ok) return new Response('Benachrichtigung fehlgeschlagen', { status: 500 });  // Stripe versucht es dann wieder
   await speichern(`bezahlt/${id}/auftrag.json`, { ...a, gemeldet: new Date().toISOString() });
   await Promise.allSettled([...a.dateien.map(d => d.key), 'auftrag.json'].map(k => loeschen(`neu/${id}/${k}`)));
   return new Response('ok');

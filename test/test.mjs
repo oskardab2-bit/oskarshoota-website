@@ -1,16 +1,25 @@
 // node test/test.mjs : spielt Bestellung, Upload, Zahlung, Benachrichtigung und Download durch
 process.env.PORT = '8141';
+const net = await import('node:net'); const mails = [];
+const smtp = net.createServer(c => { let puffer = '', daten = false; c.write('220 test\r\n'); c.on('error', () => {}); c.on('data', d => { puffer += d; for (;;) {
+  if (daten) { const i = puffer.indexOf('\r\n.\r\n'); if (i < 0) return; mails.push(puffer.slice(0, i)); puffer = puffer.slice(i + 5); daten = false; c.write('250 ok\r\n'); continue; }
+  const i = puffer.indexOf('\r\n'); if (i < 0) return; const z = puffer.slice(0, i).toUpperCase(); puffer = puffer.slice(i + 2);
+  if (z.startsWith('DATA')) { daten = true; c.write('354 los\r\n'); } else c.write(z.startsWith('QUIT') ? '221 tschau\r\n' : '250 ok\r\n'); } }); });
+await new Promise(r => smtp.listen(8142, '127.0.0.1', r)); const mailAn = () => Object.assign(process.env, { MAIL_USER: 'oskar@example.com', MAIL_APP_PASSWORT: 'x', MAIL_SERVER: '{"host":"127.0.0.1","port":8142,"ignoreTLS":true}' });
+const lesen = m => { const [k, ...r] = m.split('\r\n\r\n'), t = r.join('\r\n\r\n'); return /base64/i.test(k) ? Buffer.from(t, 'base64').toString() : Buffer.from(t.replace(/=\r\n/g, '').replace(/=([0-9A-F]{2})/g, (_, h) => String.fromCharCode(parseInt(h, 16))), 'latin1').toString('utf8').replace(/\r\n/g, '\n'); };
 const { B, server, speicher, stripeRufe, meldungen, schalter, webhook } = await import('./lokal.mjs');
 const { PRODUKTE } = await import('../public/produkte.mjs'); const { readFile } = await import('node:fs/promises');
 let schlecht = 0; const ok = (b, n) => { console.log((b ? 'OK    ' : 'FAIL  ') + n); if (!b) schlecht++; };
 const post = async (p, o) => { const r = await fetch(B + p, { method: 'POST', body: JSON.stringify(o) }); return { s: r.status, j: await r.json().catch(() => ({})) }; };
 const log = console.error; console.error = () => {};
-const basis = { produkt: 'mix', name: 'Test <b>Kunde</b>', mail: 'kunde@example.com', bemerkungen: 'Zeile 1\nZeile 2 <script>alert(1)</script>', wunsch: 'warm & laut' };
+const basis = { agb: true, sofort: true, produkt: 'mix', name: 'Test <b>Kunde</b>', mail: 'kunde@example.com', bemerkungen: 'Zeile 1\nZeile 2 <script>alert(1)</script>', wunsch: 'warm & laut' };
 const dat = n => Array.from({ length: n }, (_, i) => ({ name: `Spur ${i + 1} – Käse ß.wav`, groesse: 1000 + i }));
 const voll = async (o, n) => { const r = await post('/api/auftrag-start', { ...basis, ...o, dateien: dat(n) }); for (const [i, u] of (r.j.uploads || []).entries()) { const p = await fetch(u, { method: 'PUT', body: Buffer.alloc(1000 + i, i), headers: { 'content-type': 'application/octet-stream' } }); if (p.status !== 200) throw Error('PUT ' + p.status); } return r.j; };
 
 // Eingaben
 const nein = async (o, n, st = 400) => { const r = await post('/api/auftrag-start', { ...basis, dateien: dat(1), ...o }); ok(r.s === st && r.j.fehler, `abgelehnt: ${n}  [${r.j.fehler}]`); };
+await nein({ agb: false }, 'ohne AGB'); await nein({ produkt: 'session3', sofort: false, termin: new Date(Date.now() + 5 * 864e5).toISOString().slice(0, 10) }, 'Termin in der Widerrufsfrist ohne Zustimmung');
+ok((await post('/api/auftrag-start', { ...basis, produkt: 'session3', sofort: false, termin: new Date(Date.now() + 20 * 864e5).toISOString().slice(0, 10), dateien: [] })).s === 200, 'Termin nach der Widerrufsfrist geht ohne Zustimmung');
 await nein({ produkt: 'gratis' }, 'unbekanntes Angebot'); await nein({ produkt: '__proto__' }, 'Trick beim Angebot'); await nein({ name: ' ' }, 'ohne Namen'); await nein({ mail: 'abc' }, 'falsche E-Mail');
 await nein({ bemerkungen: 'x\n'.repeat(500) + 'x' }, '501 Zeilen'); await nein({ dateien: dat(26) }, '26 Dateien'); await nein({ dateien: [{ name: 'virus.exe', groesse: 5 }] }, 'keine Audiodatei');
 await nein({ dateien: [{ name: 'a.wav', groesse: 0 }] }, 'leere Datei'); await nein({ dateien: [{ name: 'a.wav', groesse: 501 * 1048576 }] }, '501 MB'); await nein({ dateien: Array.from({ length: 7 }, (_, i) => ({ name: i + '.wav', groesse: 499 * 1048576 })) }, 'über 3 GB');
@@ -36,6 +45,7 @@ ok((await webhook(sitz, undefined, undefined, { t: 1000 })).status === 400, 'alt
 await webhook(sitz, 'checkout.session.completed', 'unpaid'); ok(!meldungen.length, 'Überweisung gewählt, aber noch kein Geld: keine Meldung');
 schalter.meldungKaputt = true; ok((await webhook(sitz, 'checkout.session.async_payment_succeeded')).status === 500, 'Benachrichtigung kaputt: Stripe soll es wieder versuchen'); schalter.meldungKaputt = false;
 ok((await webhook(sitz, 'checkout.session.async_payment_succeeded')).status === 200 && meldungen.length === 1, 'Geld da: Oskar bekommt eine Meldung'); await webhook(sitz); ok(meldungen.length === 1, 'doppelte Meldung wird erkannt');
+ok(meldungen[0].Bestätigung.startsWith('ACHTUNG') && meldungen[0].Beginn === 'Du darfst sofort anfangen.', 'ohne E-Mail-Zugang: Oskar wird erinnert, die Bestätigung selbst zu schicken');
 ok([...speicher.keys()].filter(k => k.startsWith(`bezahlt/${a.id}`)).length === 26 && ![...speicher.keys()].some(k => k.startsWith(`neu/${a.id}`)), '25 Dateien und Angaben dauerhaft abgelegt');
 
 // Seite für Oskar
@@ -43,9 +53,22 @@ const m = meldungen[0]; const seite = await (await fetch(m.Auftrag)).text(); ok(
 const links = [...seite.matchAll(/class="d" href="([^"]+)"/g)].map(x => x[1].replace(/&#(\d+);/g, (_, c) => String.fromCharCode(c))); const d = await fetch(links[24]); const inhalt = Buffer.from(await d.arrayBuffer());
 ok(links.length === 25 && inhalt.equals(Buffer.alloc(1024, 24)) && decodeURIComponent(d.headers.get('content-disposition')).includes('Spur 25 – Käse ß.wav'), 'Download liefert die Originaldatei mit Originalnamen');
 ok((await fetch(m.Auftrag.slice(0, -1) + (m.Auftrag.endsWith('0') ? '1' : '0'))).status === 404 && (await fetch(`${B}/api/auftrag?id=${a.id}&u=${a.u}`)).status === 404, 'Auftragsseite nur mit Oskars Link');
+ok(seite.includes('Text kopieren') && seite.includes('Vertragsbestätigung'), 'Auftragsseite bietet die Bestätigung zum Kopieren an');
+// Mit E-Mail-Zugang
+mailAn(); const c = await voll({ sofort: false }, 1); await post('/api/bezahlen', { id: c.id, u: c.u }); const s2 = stripeRufe.at(-1).p; ok(s2.success_url.endsWith(`danke.html?nr=${c.id}`), 'Dankeseite bekommt die Auftragsnummer');
+await webhook(s2); const vm = lesen(mails[0] || ''); ok(mails.length === 1 && /To: kunde@example\.com/.test(mails[0]) && vm.includes(c.id) && vm.includes('Gesamtpreis: 100 €') && vm.includes('binnen vierzehn Tagen ohne Angabe von Gründen') && vm.includes('10. Haftung') && vm.includes('erst nach Ablauf der 14 Tage'), 'Kunde bekommt Vertragsbestätigung mit AGB und Widerrufsbelehrung');
+ok(meldungen.at(-1).Beginn.startsWith('ACHTUNG') && meldungen.at(-1).Bestätigung.startsWith('Ging automatisch'), 'Oskar wird gewarnt: erst nach 14 Tagen anfangen');
+// Widerruf
+let wd = await post('/api/widerruf', { name: 'Max', mail: 'max@example.com', vertrag: 'Mix & Master vom 30.12.2026' }); const wm = lesen(mails[1] || '');
+ok(wd.s === 200 && wd.j.verschickt && wm.includes('Mix & Master vom 30.12.2026') && /Eingegangen am: .+ Uhr/.test(wm) && meldungen.at(-1)['form-name'] === 'widerruf', 'Widerruf: Eingangsbestätigung mit Inhalt, Datum und Uhrzeit, Meldung an Oskar');
+ok([...speicher.keys()].some(k => k.startsWith('widerruf/')), 'Widerruf ist gespeichert'); ok((await post('/api/widerruf', { name: 'Max', mail: 'max@example.com', vertrag: '' })).s === 400, 'Widerruf ohne Vertrag abgelehnt');
+delete process.env.MAIL_USER; wd = await post('/api/widerruf', { name: 'Max', mail: 'max@example.com', vertrag: 'x' }); ok(wd.s === 200 && !wd.j.verschickt && meldungen.at(-1).Hinweis.startsWith('ACHTUNG'), 'Widerruf ohne E-Mail-Zugang: angenommen, Oskar wird erinnert');
+// Rechtstexte und Links
+const { SEITEN } = await import('../werkzeug/recht.mjs'); for (const [f, h] of Object.entries(SEITEN)) ok((await readFile(new URL('../public/' + f, import.meta.url), 'utf8')).replace(/\r\n/g, '\n') === h, `${f} ist aktuell`);
+for (const f of ['index', 'bestellen', 'danke', 'datenschutz', 'agb', 'widerruf', 'widerrufen']) { const h = await readFile(new URL(`../public/${f}.html`, import.meta.url), 'utf8'); ok(['agb.html', 'widerruf.html', 'datenschutz.html', 'widerrufen.html'].every(l => h.includes(`href="${l}"`)), `Fußzeile vollständig: ${f}`); }
 const k = process.env.STRIPE_SECRET_KEY; delete process.env.STRIPE_SECRET_KEY; await nein({}, 'Konten noch nicht verbunden', 503); process.env.STRIPE_SECRET_KEY = k;
 
 // Startseite und Bestellseite zeigen dieselben Preise
 const idx = await readFile(new URL('../public/index.html', import.meta.url), 'utf8');
 for (const [id, p] of Object.entries(PRODUKTE)) if (id !== 'test') ok(id === 'beat' ? idx.includes(`<div class="price">${p.preis} €`) : new RegExp(`id:'${id}',n:'[^']+',p:${p.preis},`).test(idx), `Preis auf der Startseite stimmt: ${p.name} ${p.preis} €`);
-console.error = log; console.log(schlecht ? `FEHLER: ${schlecht}` : 'ALLES OK'); server.close(); server.closeAllConnections(); process.exitCode = schlecht ? 1 : 0;
+console.error = log; console.log(schlecht ? `FEHLER: ${schlecht}` : 'ALLES OK'); server.close(); server.closeAllConnections(); smtp.close(); process.exitCode = schlecht ? 1 : 0;

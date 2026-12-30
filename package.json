@@ -1,0 +1,11 @@
+{
+  "name": "oskarshoota-website",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node test/test.mjs"
+  },
+  "dependencies": {
+    "nodemailer": "^11.4.1"
+  }
+}
