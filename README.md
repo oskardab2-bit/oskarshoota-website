@@ -5,3 +5,20 @@ Eine GitHub Action (`.github/workflows/update.yml`) prüft jeden Tag die Spotify
 „Mix/Master/Rec/Prod by oskarshoota“ und aktualisiert `public/refs.json` samt Covern.
 Songs, die aus der Playlist verschwinden, verschwinden auch von der Website.
 Manuell auslösen: Tab „Actions“ → „Referenzen aktualisieren“ → „Run workflow“.
+
+## Bestellen und Bezahlen
+
+`public/bestellen.html` (Angaben, Bemerkungen, bis zu 25 Audiodateien) → Stripe-Bezahlseite → `public/danke.html`.
+Preise und Grenzen stehen in `public/produkte.mjs`. Bei Preisänderungen auch `public/index.html` anpassen, der Test prüft das.
+
+- `netlify/functions/auftrag-start.mjs` legt den Auftrag an und gibt Upload-Links aus. Die Dateien gehen direkt in den Speicher (Cloudflare R2).
+- `netlify/functions/bezahlen.mjs` öffnet die Bezahlseite.
+- `netlify/functions/stripe-webhook.mjs` bekommt die Zahlung gemeldet, sichert die Dateien und schickt das Netlify-Formular `auftrag` ab.
+- `netlify/functions/auftrag.mjs` ist die private Seite mit Angaben und Downloads. Der Link steht in der Benachrichtigung.
+
+Testen ohne Konten: `node test/test.mjs`. Zum Durchklicken: `node test/lokal.mjs`.
+
+Einrichtung:
+1. **R2:** Bucket anlegen (nicht öffentlich). CORS: Origin `https://oskarshoota.netlify.app`, Methode `PUT`, Header `content-type`. Löschregeln: `neu/` nach 14 Tagen, `bezahlt/` nach 90 Tagen. API-Token nur für diesen Bucket, „Object Read & Write“.
+2. **Stripe:** Karten, Apple Pay, PayPal, Klarna und Banküberweisung einschalten, dazu E-Mail-Belege. Webhook auf `https://oskarshoota.netlify.app/api/stripe-webhook` mit `checkout.session.completed` und `checkout.session.async_payment_succeeded`.
+3. **Netlify:** Formularerkennung einschalten, E-Mail-Benachrichtigung für `auftrag`. Umgebungsvariablen: `R2_URL` (S3 API mit Bucket), `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`. Nie ins Repo schreiben.

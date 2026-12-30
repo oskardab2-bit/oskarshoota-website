@@ -1,0 +1,43 @@
+// Schritt 1: Angaben prüfen, Auftrag anlegen, Upload-Links für die Audiodateien ausgeben
+import { randomUUID } from 'node:crypto';
+import { PRODUKTE, MAX_DATEIEN, MAX_ZEILEN, MAX_ZEICHEN, MAX_DATEI, MAX_GESAMT, ENDUNGEN, endung, zeilen } from '../../public/produkte.mjs';
+import { bereit, link, speichern, unterschrift, json, fehler } from '../lib/speicher.mjs';
+
+const text = (v, max) => String(v ?? '').replace(/\r\n?/g, '\n').replace(/[\u0000-\u0008\u000b-\u001f]/g, '').trim().slice(0, max);
+const url = v => { const t = text(v, 500); if (!t) return ''; try { return ['http:', 'https:'].includes(new URL(t).protocol) ? t : null; } catch { return null; } };
+
+export default async req => {
+  if (req.method !== 'POST') return fehler('Nur POST', 405);
+  if (!bereit()) return fehler('Die Bestellung ist gerade nicht möglich. Schreib mir bitte per WhatsApp.', 503);
+  let b; try { b = await req.json(); } catch { return fehler('Ungültige Anfrage'); }
+  const p = Object.hasOwn(PRODUKTE, b.produkt) ? PRODUKTE[b.produkt] : null;
+  if (!p) return fehler('Dieses Angebot gibt es nicht.');
+  const a = { produkt: b.produkt, name: text(b.name, 120), mail: text(b.mail, 200), telefon: text(b.telefon, 60), titel: text(b.titel, 200),
+    termin: /^\d{4}-\d{2}-\d{2}$/.test(b.termin || '') ? b.termin : '', referenz: url(b.referenz), dateilink: url(b.dateilink) };
+  if (!a.name) return fehler('Bitte gib deinen Namen an.');
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(a.mail)) return fehler('Bitte gib eine gültige E-Mail-Adresse an.');
+  if (a.referenz === null || a.dateilink === null) return fehler('Links müssen mit https:// beginnen.');
+  for (const f of ['bemerkungen', 'wunsch']) {
+    const t = text(b[f], MAX_ZEICHEN + 1);
+    if (zeilen(t) > MAX_ZEILEN || t.length > MAX_ZEICHEN) return fehler(`Der Text ist zu lang. Möglich sind ${MAX_ZEILEN} Zeilen.`);
+    a[f] = t;
+  }
+  const roh = Array.isArray(b.dateien) ? b.dateien : [];
+  if (p.ohneDateien && roh.length) return fehler('Hier sind keine Dateien nötig.');
+  if (roh.length > MAX_DATEIEN) return fehler(`Möglich sind höchstens ${MAX_DATEIEN} Audiodateien.`);
+  if (p.stems && !roh.length && !a.dateilink) return fehler('Bitte lade deine Audiodateien hoch oder gib einen Link dazu an.');
+  const id = `${new Date().toISOString().slice(0, 10)}-${randomUUID().slice(0, 13)}`;
+  let summe = 0; const dateien = [];
+  for (const [i, d] of roh.entries()) {
+    const name = text(d?.name, 180).replace(/[\\/]/g, '-'), g = Number(d?.groesse);
+    if (!ENDUNGEN.includes(endung(name))) return fehler(`„${name}“ ist keine unterstützte Audiodatei.`);
+    if (!Number.isInteger(g) || g <= 0) return fehler(`„${name}“ ist leer.`);
+    if (g > MAX_DATEI) return fehler(`„${name}“ ist größer als 500 MB.`);
+    summe += g;
+    dateien.push({ name, groesse: g, key: `${String(i + 1).padStart(2, '0')}-${name.normalize('NFKD').replace(/[^\w.-]+/g, '_').slice(-100)}` });
+  }
+  if (summe > MAX_GESAMT) return fehler('Zusammen sind höchstens 3 GB möglich. Schick mir größere Projekte bitte als Link.');
+  await speichern(`neu/${id}/auftrag.json`, { id, ...a, preis: p.preis, dateien, angelegt: new Date().toISOString(), status: 'offen' });
+  return json({ id, u: unterschrift(id, 'kunde'), uploads: dateien.map(d => link('PUT', `neu/${id}/${d.key}`, { sekunden: 12 * 3600, header: { 'content-type': 'application/octet-stream' } })) });
+};
+export const config = { path: '/api/auftrag-start', rateLimit: { windowLimit: 10, windowSize: 60, aggregateBy: ['ip', 'domain'] } };

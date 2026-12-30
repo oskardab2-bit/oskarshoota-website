@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Bestellen – oskarshoota</title>
+<link href="fonts/fonts.css" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+ --bg:light-dark(#ffffff,#0b0c0b);--soft:light-dark(#f5f6f4,#151715);--ink:light-dark(#111312,#f1f3f1);
+ --mute:light-dark(#686d69,#9aa19b);--line:light-dark(#e8eae7,#262926);
+ --neon:#39ff14;--g:light-dark(#178f00,#39ff14);--gbg:light-dark(#effde9,#10240b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+h1,h2,h3{font-family:Archivo,Inter,system-ui,sans-serif;margin:0;line-height:1.05;text-wrap:balance}
+h2{font-size:clamp(32px,4.4vw,48px);font-weight:800;letter-spacing:-.02em}
+h3{font-size:19px;font-weight:700}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding:clamp(48px,7vw,96px) max(5vw,16px)}
+.lead{color:var(--mute);max-width:60ch;margin:12px 0 0}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--neon);box-shadow:0 0 0 3px color-mix(in srgb,var(--neon) 22%,transparent)}
+
+/* nav */
+nav{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:saturate(1.6) blur(14px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;gap:20px;padding:12px max(5vw,16px);flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:9px;font:800 20px Archivo,sans-serif;text-decoration:none;letter-spacing:-.02em}
+.links{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap}
+.links a{text-decoration:none;font-size:15px;font-weight:500;padding:10px 12px;border-radius:999px;color:var(--mute)}
+.links a:hover{color:var(--ink);background:var(--soft)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 20px;border-radius:999px;font:600 15px Inter,sans-serif;text-decoration:none;border:1px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer;white-space:nowrap;transition:transform .15s,box-shadow .15s}
+.btn:hover{transform:translateY(-1px);box-shadow:0 10px 28px rgba(0,0,0,.16)}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn.green{background:var(--neon);border-color:var(--neon);color:#0b1a06}
+:focus-visible{outline:3px solid var(--neon);outline-offset:2px}
+
+footer{border-top:1px solid var(--line);padding:40px max(5vw,16px);font-size:14px;color:var(--mute)}
+footer .wrap{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap}
+footer h3{font-size:15px;color:var(--ink);margin-bottom:8px}
+footer p{margin:0}
+form{background:var(--soft);border:1px solid var(--line);border-radius:22px;padding:clamp(20px,3vw,32px);display:grid;gap:14px}
+label{font-size:14px;font-weight:600;display:grid;gap:6px}
+input,select,textarea{font:16px Inter,sans-serif;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:46px;width:100%}
+textarea{min-height:110px;resize:vertical}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+main{max-width:760px;margin:0 auto}
+main h1{font-size:clamp(32px,5vw,52px);font-weight:800;letter-spacing:-.03em}
+.kopf{display:flex;justify-content:space-between;align-items:end;gap:16px 28px;flex-wrap:wrap;margin-bottom:28px}
+.kopf p{margin:8px 0 0;color:var(--mute)}
+.preis{font:800 clamp(34px,5vw,48px) Archivo,sans-serif;letter-spacing:-.03em;line-height:1;white-space:nowrap}
+form{gap:22px}fieldset{border:0;margin:0;padding:0;display:grid;gap:14px}legend{font:700 19px Archivo,sans-serif;padding:0;margin-bottom:12px}
+label i{font-style:normal;font-weight:400;color:var(--mute)}
+#bemerkungen{min-height:200px}.zahl{font-size:13px;font-weight:400;color:var(--mute);text-align:right}.zahl.zu{color:#c62828;font-weight:600}
+.drop{border:2px dashed var(--line);border-radius:16px;background:var(--bg);padding:26px 18px;text-align:center;cursor:pointer;display:block;font-weight:400}
+.drop b{display:block;font:700 17px Archivo,sans-serif;margin-bottom:4px}.drop.an,.drop:hover{border-color:var(--g)}
+.drop:focus-within{outline:3px solid var(--neon);outline-offset:2px}.drop input{position:absolute;opacity:0;width:1px;height:1px;min-height:0;padding:0}
+.liste{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.liste li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:4px 12px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px 8px 8px 14px;font-size:15px}
+.liste span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.liste small{color:var(--mute);white-space:nowrap}
+.liste button{all:unset;cursor:pointer;min-width:44px;min-height:40px;text-align:center;border-radius:10px;color:var(--mute);font-size:20px}.liste button:hover{color:var(--ink);background:var(--soft)}.liste button:focus-visible{outline:3px solid var(--neon)}
+progress{grid-column:1/-1;width:100%;height:6px;appearance:none;border:0;border-radius:9px;overflow:hidden;background:var(--line)}progress::-webkit-progress-bar{background:var(--line)}progress::-webkit-progress-value{background:var(--neon)}progress::-moz-progress-bar{background:var(--neon)}
+.meld{margin:0;padding:14px 16px;border-radius:12px;font-size:15px}.meld:empty{display:none}.meld.rot{background:light-dark(#fdecea,#3a1512);color:light-dark(#8c1d13,#ffb4a9)}.meld.gut{background:var(--gbg)}
+#zurueck{margin-bottom:18px}#kaufen{min-height:56px;font-size:18px;width:100%}#kaufen:disabled{opacity:.6;cursor:progress;transform:none;box-shadow:none}
+.arten{margin:-10px 0 0;text-align:center;font-size:14px;color:var(--mute)}
+.frage{margin:24px 0 0;text-align:center;color:var(--mute)}.hin{font-size:14px;color:var(--mute);margin:0}
+@media(max-width:600px){.two{grid-template-columns:1fr}}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<nav>
+ <div class="wrap">
+  <a class="logo" href="index.html"><span class="dot"></span>oskarshoota</a>
+  <div class="links"><a href="index.html#preise">Zurück zu den Preisen</a></div>
+ </div>
+</nav>
+<div class="band"><main>
+ <div class="kopf"><div><h1 id="titel">Bestellen</h1><p id="zusatz"></p></div><div class="preis" id="preis"></div></div>
+ <p class="meld gut" id="zurueck" hidden>Deine Angaben und Dateien sind schon da. <a id="weiter" href="#">Weiter zur Bezahlung</a> oder fang unten neu an.</p>
+ <form id="f" novalidate>
+  <fieldset><legend>Deine Daten</legend>
+   <div class="two"><label>Name / Artist<input id="name" autocomplete="name" maxlength="120" required></label><label>E-Mail<input id="mail" type="email" autocomplete="email" maxlength="200" required></label></div>
+   <div class="two"><label><span>Telefon / WhatsApp <i>(optional)</i></span><input id="telefon" type="tel" autocomplete="tel" maxlength="60"></label>
+    <label id="lTitel"><span>Songtitel <i>(optional)</i></span><input id="songtitel" maxlength="200"></label>
+    <label id="lTermin" hidden>Wunschtermin<input id="termin" type="date"></label></div>
+  </fieldset>
+  <fieldset><legend>Bemerkungen</legend>
+   <label><span>Was soll ich wissen? <i>(optional, bis 500 Zeilen)</i></span><textarea id="bemerkungen"></textarea></label><div class="zahl" id="zBemerkungen" aria-live="polite"></div>
+  </fieldset>
+  <fieldset id="dateien"><legend id="dLegende">Deine Audiodateien</legend>
+   <label class="drop" id="drop"><b>Dateien auswählen oder hier ablegen</b><span>Bis zu 25 Stems als WAV, AIFF, FLAC, MP3, M4A oder OGG. Je Datei bis 500 MB, zusammen bis 3 GB.</span><input id="wahl" type="file" multiple accept="audio/*,.wav,.aif,.aiff,.flac,.mp3,.m4a,.aac,.ogg"></label>
+   <div class="zahl" id="zDateien" aria-live="polite"></div>
+   <ul class="liste" id="liste"></ul>
+   <label><span>Oder ein Link zu deinen Dateien <i>(optional, zum Beispiel WeTransfer oder Google Drive)</i></span><input id="dateilink" type="url" inputmode="url" placeholder="https://" maxlength="500"></label>
+  </fieldset>
+  <fieldset id="wie"><legend>So hättest du es gern</legend>
+   <label><span id="lWunsch">Wie soll es klingen? <i>(optional)</i></span><textarea id="wunsch"></textarea></label><div class="zahl" id="zWunsch" aria-live="polite"></div>
+   <label id="lReferenz"><span>Referenzsong als Link <i>(optional)</i></span><input id="referenz" type="url" inputmode="url" placeholder="https://" maxlength="500"></label>
+  </fieldset>
+  <p class="meld rot" id="fehler" role="alert"></p>
+  <button class="btn green" id="kaufen" type="submit">Kaufen</button>
+  <p class="arten">Im nächsten Schritt wählst du: Apple Pay, PayPal, Klarna, Karte oder Überweisung.</p>
+  <p class="hin">Deine Angaben und Dateien nutze ich nur für deinen Auftrag. Mehr dazu im <a href="datenschutz.html">Datenschutz</a>.</p>
+ </form>
+ <p class="frage">Noch Fragen? <a href="https://wa.me/4917632614165">Schreib mir per WhatsApp</a> oder an <a href="mailto:Tontechnikdabrowski@gmail.com">Tontechnikdabrowski@gmail.com</a>.</p>
+</main></div>
+<script type="module">
+import { PRODUKTE, MAX_DATEIEN, MAX_ZEILEN, MAX_ZEICHEN, MAX_DATEI, MAX_GESAMT, ENDUNGEN, endung, zeilen } from './produkte.mjs';
+const $=id=>document.getElementById(id), q=new URLSearchParams(location.search);
+const art=Object.hasOwn(PRODUKTE,q.get('produkt'))?q.get('produkt'):'mix', p=PRODUKTE[art], beat=art==='beat'?(q.get('titel')||'').slice(0,200):'';
+const euro=p.preis.toLocaleString('de-DE')+' €', knopf='Kaufen · '+euro;
+document.title=p.name+' – oskarshoota';
+$('titel').textContent=p.name;$('zusatz').textContent=beat||p.zusatz||'';if(beat&&p.zusatz)$('zusatz').textContent=beat+' · '+p.zusatz;
+$('preis').textContent=euro;$('kaufen').textContent=knopf;
+$('lTitel').hidden=!p.stems;$('lTermin').hidden=!p.termin;$('dateien').hidden=!!p.ohneDateien;$('wie').hidden=!!p.ohneDateien;$('lReferenz').hidden=!p.stems;
+if(p.termin){$('termin').min=new Date().toISOString().slice(0,10);$('dLegende').textContent='Audiodateien (optional)';$('lWunsch').firstChild.textContent='Was hast du vor? '}
+const mb=n=>(n/1048576).toLocaleString('de-DE',{maximumFractionDigits:1})+' MB';
+const zeig=t=>{$('fehler').textContent=t;if(t)$('fehler').scrollIntoView({block:'center'})};
+
+for(const [feld,anz] of [['bemerkungen','zBemerkungen'],['wunsch','zWunsch']]){
+ const f=()=>{const t=$(feld).value,n=zeilen(t),zu=n>MAX_ZEILEN||t.length>MAX_ZEICHEN;$(anz).textContent=t?n+' / '+MAX_ZEILEN+' Zeilen'+(t.length>MAX_ZEICHEN?' · zu viele Zeichen':''):'';$(anz).classList.toggle('zu',zu)};
+ $(feld).addEventListener('input',f)}
+
+let dateien=[],beschaeftigt=false;
+const malen=()=>{$('liste').replaceChildren(...dateien.map(d=>{const li=document.createElement('li'),n=document.createElement('span'),g=document.createElement('small'),x=document.createElement('button');
+  n.textContent=n.title=d.file.name;g.textContent=mb(d.file.size);x.type='button';x.textContent='×';x.setAttribute('aria-label',d.file.name+' entfernen');
+  x.onclick=()=>{if(beschaeftigt)return;dateien=dateien.filter(y=>y!==d);malen()};li.append(n,g,x);d.li=li;return li}));
+ $('zDateien').textContent=dateien.length?dateien.length+' / '+MAX_DATEIEN+' Dateien · '+mb(dateien.reduce((s,d)=>s+d.file.size,0)):''};
+const dazu=neu=>{if(beschaeftigt)return;const weg=[];for(const file of neu){
+  if(dateien.some(d=>d.file.name===file.name&&d.file.size===file.size))continue;
+  if(!ENDUNGEN.includes(endung(file.name)))weg.push('„'+file.name+'“ ist keine unterstützte Audiodatei.');
+  else if(!file.size)weg.push('„'+file.name+'“ ist leer.');
+  else if(file.size>MAX_DATEI)weg.push('„'+file.name+'“ ist größer als 500 MB.');
+  else if(dateien.length>=MAX_DATEIEN){weg.push('Mehr als '+MAX_DATEIEN+' Dateien gehen nicht. Der Rest wurde nicht hinzugefügt.');break}
+  else dateien.push({file})}
+ malen();zeig(weg.join(' '))};
+$('wahl').addEventListener('change',e=>{dazu([...e.target.files]);e.target.value=''});
+for(const t of ['dragover','dragleave','drop'])$('drop').addEventListener(t,e=>{e.preventDefault();$('drop').classList.toggle('an',t==='dragover');if(t==='drop')dazu([...e.dataTransfer.files])});
+
+const ruf=async(pfad,daten)=>{let r;try{r=await fetch(pfad,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(daten)})}catch{throw Error('Keine Verbindung. Prüf dein Internet und versuch es noch einmal.')}
+ const j=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(Error(j.fehler||'Das hat nicht geklappt. Versuch es noch einmal oder schreib mir per WhatsApp.'),j);return j};
+const hoch=(d,url)=>new Promise((ok,nein)=>{const x=new XMLHttpRequest();x.open('PUT',url);x.setRequestHeader('content-type','application/octet-stream');
+ x.upload.onprogress=e=>{d.weit=e.loaded;stand()};x.onload=()=>x.status<300?(d.weit=d.file.size,d.fertig=true,stand(),ok()):nein(Error());x.onerror=()=>nein(Error());x.send(d.file)});
+const stand=()=>{const g=dateien.reduce((s,d)=>s+d.file.size,0),w=dateien.reduce((s,d)=>s+Math.min(d.weit||0,d.file.size),0);
+ $('kaufen').textContent='Lädt hoch … '+Math.floor(w/g*100)+' %';for(const d of dateien)if(d.li.lastChild.tagName==='PROGRESS')d.li.lastChild.value=(d.weit||0)/d.file.size};
+const mitVersuchen=async(d,url)=>{for(let i=0;;i++){try{return await hoch(d,url)}catch{d.weit=0;if(i===3)throw Error('„'+d.file.name+'“ konnte nicht hochgeladen werden. Klick noch einmal auf Kaufen, fertige Dateien bleiben erhalten.');await new Promise(r=>setTimeout(r,1500*2**i))}}};
+addEventListener('beforeunload',e=>{if(beschaeftigt)e.preventDefault()});
+
+let auftrag=null; // bleibt bei einem Fehler erhalten, damit fertige Dateien nicht noch einmal laden
+$('f').addEventListener('submit',async e=>{e.preventDefault();if(beschaeftigt)return;zeig('');
+ const w=id=>$(id).value.trim();
+ if(!w('name')){zeig('Bitte gib deinen Namen an.');$('name').focus({preventScroll:true});return}
+ if(!$('mail').checkValidity()||!w('mail')){zeig('Bitte gib eine gültige E-Mail-Adresse an.');$('mail').focus({preventScroll:true});return}
+ if(p.termin&&!w('termin')){zeig('Bitte wähle deinen Wunschtermin.');$('termin').focus({preventScroll:true});return}
+ if(document.querySelector('.zahl.zu')){zeig('Der Text ist zu lang. Möglich sind '+MAX_ZEILEN+' Zeilen.');return}
+ if(p.stems&&!dateien.length&&!w('dateilink')){zeig('Bitte lade deine Audiodateien hoch oder gib einen Link dazu an.');return}
+ if(dateien.reduce((s,d)=>s+d.file.size,0)>MAX_GESAMT){zeig('Zusammen sind höchstens 3 GB möglich. Schick mir größere Projekte bitte als Link.');return}
+ const daten={produkt:art,name:w('name'),mail:w('mail'),telefon:w('telefon'),titel:beat||w('songtitel'),termin:w('termin'),bemerkungen:$('bemerkungen').value,wunsch:$('wunsch').value,referenz:w('referenz'),dateilink:w('dateilink'),dateien:dateien.map(d=>({name:d.file.name,groesse:d.file.size}))};
+ const stempel=JSON.stringify(daten);
+ beschaeftigt=true;$('kaufen').disabled=true;$('kaufen').textContent='Einen Moment …';
+ try{
+  if(!auftrag||auftrag.stempel!==stempel){const a=await ruf('/api/auftrag-start',daten);auftrag={...a,stempel};for(const d of dateien){d.fertig=false;d.weit=0}}
+  dateien.forEach((d,i)=>{d.url=auftrag.uploads[i];if(d.li.lastChild.tagName!=='PROGRESS'){const b=document.createElement('progress');b.max=1;b.value=0;b.setAttribute('aria-label',d.file.name);d.li.append(b)}});
+  const offen=dateien.filter(d=>!d.fertig);
+  await Promise.all([0,1,2].map(async()=>{let d;while(d=offen.shift())await mitVersuchen(d,d.url)}));
+  $('kaufen').textContent='Bezahlung wird geöffnet …';
+  let z;try{z=await ruf('/api/bezahlen',{id:auftrag.id,u:auftrag.u})}catch(x){if(x.fehlt)for(const d of dateien)if(x.fehlt.includes(d.file.name))d.fertig=false;throw x}
+  try{sessionStorage.setItem('bezahlen-'+art,z.url)}catch{}
+  beschaeftigt=false;location.href=z.url;
+ }catch(x){beschaeftigt=false;$('kaufen').disabled=false;$('kaufen').textContent=knopf;zeig(x.message)}});
+if(q.has('zurueck')){let u=null;try{u=sessionStorage.getItem('bezahlen-'+art)}catch{}if(u){$('weiter').href=u;$('zurueck').hidden=false}}
+addEventListener('pageshow',e=>{if(e.persisted){$('kaufen').disabled=false;$('kaufen').textContent=knopf}});
+</script>
+<footer>
+ <div class="wrap">
+  <div><h3>Impressum</h3><p>Tontechnik Dabrowski · Oskar Dabrowski<br>Idastraße 8, 44388 Dortmund<br>Tontechnikdabrowski@gmail.com · +49 176 32614165</p></div>
+  <div><h3>oskarshoota</h3><p>Producer &amp; Engineer aus NRW<br>© 2026 Tontechnik Dabrowski</p></div>
+  <div><h3>Links</h3><p><a href="datenschutz.html">Datenschutz</a><br><a href="https://takezaudio.netlify.app/">Takez Audio Plugins</a></p></div>
+ </div>
+</footer>
+</body>
+</html>

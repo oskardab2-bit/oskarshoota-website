@@ -214,7 +214,7 @@ footer p{margin:0}
 <section class="band" id="beats">
  <div class="wrap">
   <div class="head">
-   <div><h2>Beats</h2><p class="lead">Type Beats von Hood Trap bis Afro. „Kaufen“ = Normal License (mp3) für 20 € per PayPal. Gib bei der Zahlung den Beat-Namen an, Datei und Lizenz bekommst du dann von mir. Full License und Exklusiv auf Anfrage.</p></div>
+   <div><h2>Beats</h2><p class="lead">Type Beats von Hood Trap bis Afro. „Kaufen“ = Normal License (mp3) für 20 €. Datei und Lizenz bekommst du nach der Zahlung von mir per E-Mail. Full License und Exklusiv auf Anfrage.</p></div>
    <a class="btn ghost" href="https://www.youtube.com/@oskarshoota/videos">Alle Beats auf YouTube</a>
   </div>
   <div class="beats" id="beatList"></div>
@@ -223,7 +223,7 @@ footer p{margin:0}
 
 <section class="band soft" id="preise">
  <div class="wrap">
-  <div class="head"><div><h2>Preise</h2><p class="lead">Direkt per PayPal bezahlen. Bei Studio Sessions und Podcast schreibst du mir nach der Zahlung per WhatsApp deinen Wunschtermin, bei Mix &amp; Master schickst du mir deine Spuren.</p></div></div>
+  <div class="head"><div><h2>Preise</h2><p class="lead">Wähle dein Angebot, schreib deine Wünsche dazu und lade bei Mix &amp; Master deine Spuren gleich mit hoch. Danach zahlst du mit Apple Pay, PayPal, Klarna, Karte oder Überweisung.</p></div></div>
   <h3 class="sub" style="margin-top:0">Studio Sessions</h3>
   <div class="plans" id="sessions"></div>
   <h3 class="sub">Services</h3>
@@ -280,16 +280,16 @@ footer p{margin:0}
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const WA='4917632614165',MAIL='Tontechnikdabrowski@gmail.com';
 const wa=t=>'https://wa.me/'+WA+'?text='+encodeURIComponent(t);
-const pp=a=>'https://www.paypal.com/paypalme/Oskar44388/'+a+'EUR';
+const kauf=(id,titel)=>'bestellen.html?produkt='+id+(titel?'&titel='+encodeURIComponent(titel):'');
 const mail=(s,t)=>'mailto:'+MAIL+'?subject='+encodeURIComponent(s)+'&body='+encodeURIComponent(t);
 
 const sessions=[
- {n:'3 Stunden',p:100,f:['3 Std. Studiozeit','Recording mit Engineer','Studio in Dortmund'],o:'Studio Session 3 Stunden – 100 €'},
- {n:'6 Stunden',p:185,f:['6 Std. Studiozeit','Recording mit Engineer','Studio in Dortmund'],hi:1,o:'Studio Session 6 Stunden – 185 €'},
- {n:'9 Stunden',p:250,f:['9 Std. Studiozeit','Recording mit Engineer','Studio in Dortmund'],o:'Studio Session 9 Stunden – 250 €'}];
+ {id:'session3',n:'3 Stunden',p:100,f:['3 Std. Studiozeit','Recording mit Engineer','Studio in Dortmund'],o:'Studio Session 3 Stunden – 100 €'},
+ {id:'session6',n:'6 Stunden',p:185,f:['6 Std. Studiozeit','Recording mit Engineer','Studio in Dortmund'],hi:1,o:'Studio Session 6 Stunden – 185 €'},
+ {id:'session9',n:'9 Stunden',p:250,f:['9 Std. Studiozeit','Recording mit Engineer','Studio in Dortmund'],o:'Studio Session 9 Stunden – 250 €'}];
 const services=[
- {n:'Mix & Master',p:100,u:'/ Track',f:['Vollständiger Mix','Stereo Mastering'],o:'Mix & Master – 100 € / Track'},
- {n:'Podcast',p:100,u:'',f:['Ton- & Videoaufnahme','4 Std. Aufnahmezeit inkl. Location','Sony a6400, Mikros von Neumann & Universal Audio','Mobil gegen Aufpreis'],o:'Podcast – 100 €'},
+ {id:'mix',n:'Mix & Master',p:100,u:'/ Track',f:['Vollständiger Mix','Stereo Mastering'],o:'Mix & Master – 100 € / Track'},
+ {id:'podcast',n:'Podcast',p:100,u:'',f:['Ton- & Videoaufnahme','4 Std. Aufnahmezeit inkl. Location','Sony a6400, Mikros von Neumann & Universal Audio','Mobil gegen Aufpreis'],o:'Podcast – 100 €'},
  {n:'Beats',p:20,u:'ab',f:['Normal License (mp3)','Full License','Exklusiv auf Anfrage'],link:'#beats',lt:'Beats ansehen'}];
 const plugins=[
  {n:'ADLIPZ',p:19,u:'',f:['Adlib Rack, Reverse-Delay- & Reverse-Reverb-Riser','VST3 für Windows & Mac'],link:'https://oskardab.gumroad.com/l/uyzoij',lt:'Auf Gumroad kaufen',more:'https://takezaudio.netlify.app/adlipz/'},
@@ -316,14 +316,14 @@ const plan=(x,kind)=>{
  return `<div class="plan${x.hi?' hi':''}"><h3>${esc(x.n)}</h3><div class="p">${pre}${x.p} €${post}</div>
  ${kind==='Studio Session'?`<span class="tag">≈ ${Math.round(x.p/parseInt(x.n))} € pro Stunde</span>`:''}
  <ul>${x.f.map(f=>`<li>${esc(f)}</li>`).join('')}</ul>
- ${x.more?`<div class="buy"><a class="btn" href="${esc(x.link)}">${esc(x.lt)}</a><a class="ask" href="${esc(x.more)}">Anhören und mehr erfahren</a></div>`:x.link?`<a class="btn ghost" href="${esc(x.link)}">${esc(x.lt)}</a>`:`<div class="buy"><a class="btn${x.hi?' green':''}" href="${esc(pp(x.p))}">Jetzt kaufen · ${x.p} €</a><a class="ask" href="${esc(wa(txt))}" data-svc="${esc(x.o)}">Erst Fragen stellen</a></div>`}</div>`};
+ ${x.more?`<div class="buy"><a class="btn" href="${esc(x.link)}">${esc(x.lt)}</a><a class="ask" href="${esc(x.more)}">Anhören und mehr erfahren</a></div>`:x.link?`<a class="btn ghost" href="${esc(x.link)}">${esc(x.lt)}</a>`:`<div class="buy"><a class="btn${x.hi?' green':''}" href="${esc(kauf(x.id))}">Jetzt kaufen · ${x.p} €</a><a class="ask" href="${esc(wa(txt))}" data-svc="${esc(x.o)}">Erst Fragen stellen</a></div>`}</div>`};
 document.getElementById('sessions').innerHTML=sessions.map(s=>plan(s,'Studio Session')).join('');
 document.getElementById('services').innerHTML=services.map(s=>plan(s,'Service')).join('');
 document.getElementById('plugins').innerHTML=plugins.map(s=>plan(s,'Plugin')).join('');
 
 document.getElementById('beatList').innerHTML=beats.map(b=>`<article class="beat"><img src="beats/${esc(b.id)}.jpg" alt="" loading="lazy" width="320" height="180">
  <div class="in"><h3>${esc(b.t)}</h3><div class="row"><div class="price">20 €</div>
- <div class="mini"><a class="btn ghost" href="https://www.youtube.com/watch?v=${esc(b.id)}">Anhören</a><a class="btn" href="${esc(pp(20))}">Kaufen</a></div></div></div></article>`).join('');
+ <div class="mini"><a class="btn ghost" href="https://www.youtube.com/watch?v=${esc(b.id)}">Anhören</a><a class="btn" href="${esc(kauf('beat',b.t))}">Kaufen</a></div></div></div></article>`).join('');
 
 const sel=document.getElementById('fService');
 sel.innerHTML=[...sessions.map(s=>s.o),'Mix & Master – 100 € / Track','Podcast – 100 €','Beat-Lizenz – ab 20 €','EP / Album-Paket','Sonstiges'].map(o=>`<option>${esc(o)}</option>`).join('');
