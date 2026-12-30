@@ -3,6 +3,8 @@ import { PRODUKTE } from '../../public/produkte.mjs';
 import { laden, speichern, kopieren, loeschen, groesse, unterschrift } from '../lib/speicher.mjs';
 import { sende, melde } from '../lib/post.mjs';
 import { bestaetigung } from '../lib/recht.mjs';
+import { hatMp3, freiAb, downloadSeite } from '../lib/beats.mjs';
+import { lizenzPdf, pdfName } from '../lib/lizenz.mjs';
 import { pruefeWebhook } from '../lib/stripe.mjs';
 
 export default async req => {
@@ -21,12 +23,13 @@ export default async req => {
     await speichern(`bezahlt/${id}/auftrag.json`, a);
   }
   const seite = (process.env.URL || new URL(req.url).origin).replace(/\/$/, '');
+  const beat = a.produkt === 'beat' && { link: downloadSeite(seite, id), ab: freiAb(a), da: await hatMp3(a) };
   if (!a.bestaetigt) { // Vertragsbestätigung mit AGB und Widerrufsbelehrung (§ 312f BGB)
-    a.bestaetigt = await sende({ an: a.mail, ...bestaetigung(a, PRODUKTE[a.produkt]) });
+    a.bestaetigt = await sende({ an: a.mail, ...bestaetigung(a, PRODUKTE[a.produkt], beat), ...(beat ? { anhang: [{ filename: pdfName(a), content: await lizenzPdf(a), contentType: 'application/pdf' }] } : {}) });
     await speichern(`bezahlt/${id}/auftrag.json`, a);
   }
   const ok = await melde(seite, 'auftrag', { subject: `Bezahlt: ${PRODUKTE[a.produkt].name} von ${a.name}`, Angebot: PRODUKTE[a.produkt].name, Kunde: a.name, Betrag: `${a.betrag} €`, Dateien: String(a.dateien.length),
-    Beginn: a.sofort ? 'Du darfst sofort anfangen.' : 'ACHTUNG: erst nach Ablauf der 14-tägigen Widerrufsfrist anfangen.',
+    Beginn: beat ? !beat.da ? `ACHTUNG: Zu „${a.titel}“ fehlt die mp3. Lade sie über den Auftrag hoch, dann kann der Kunde sie herunterladen.` : a.sofort ? `„${a.titel}“: mp3 und Lizenz gehen automatisch raus. Du musst nichts tun.` : `„${a.titel}“: Der Download wird nach der Widerrufsfrist automatisch frei. Du musst nichts tun.` : a.sofort ? 'Du darfst sofort anfangen.' : 'ACHTUNG: erst nach Ablauf der 14-tägigen Widerrufsfrist anfangen.',
     Bestätigung: a.bestaetigt ? 'Ging automatisch an den Kunden.' : 'ACHTUNG: Ging nicht automatisch raus. Text auf der Auftragsseite kopieren und dem Kunden schicken, bevor du anfängst.',
     Auftrag: `${seite}/api/auftrag?id=${id}&u=${unterschrift(id, 'oskar')}` });
   if (!ok) return new Response('Benachrichtigung fehlgeschlagen', { status: 500 });  // Stripe versucht es dann wieder

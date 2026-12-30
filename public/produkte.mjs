@@ -1,11 +1,12 @@
 // Eine Liste für Bestellseite und Server. Der Server nimmt den Preis immer von hier, nie vom Browser.
+const INFO_TERMIN = ['Bis 24 Stunden vorher kostenlos verschieben'];
 export const PRODUKTE = {
-  session3: { name: 'Studio Session 3 Stunden', preis: 100, termin: true },
-  session6: { name: 'Studio Session 6 Stunden', preis: 185, termin: true },
-  session9: { name: 'Studio Session 9 Stunden', preis: 250, termin: true },
-  mix:      { name: 'Mix & Master', zusatz: '1 Track', preis: 100, stems: true },
-  podcast:  { name: 'Podcast', preis: 100, termin: true },
-  beat:     { name: 'Beat', zusatz: 'Normal License (mp3)', preis: 20, ohneDateien: true },
+  session3: { name: 'Studio Session 3 Stunden', preis: 100, termin: true, info: INFO_TERMIN },
+  session6: { name: 'Studio Session 6 Stunden', preis: 185, termin: true, info: INFO_TERMIN },
+  session9: { name: 'Studio Session 9 Stunden', preis: 250, termin: true, info: INFO_TERMIN },
+  mix:      { name: 'Mix & Master', zusatz: '1 Track', preis: 100, stems: true, info: ['Fertig innerhalb von 7 Tagen', '3 Korrekturrunden inklusive'] },
+  podcast:  { name: 'Podcast', preis: 100, termin: true, info: INFO_TERMIN },
+  beat:     { name: 'Beat', zusatz: 'Normal License (mp3, bis 100.000 Streams)', preis: 20, ohneDateien: true, info: ['mp3 und Lizenz sofort nach der Zahlung zum Herunterladen'] },
   test:     { name: 'Testkauf', zusatz: 'nur zum Prüfen, nirgends verlinkt', preis: 1, stems: true },
 };
 export const MAX_DATEIEN = 25;

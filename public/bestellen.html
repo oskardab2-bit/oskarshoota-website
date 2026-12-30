@@ -80,7 +80,7 @@ progress{grid-column:1/-1;width:100%;height:6px;appearance:none;border:0;border-
  </div>
 </nav>
 <div class="band"><main>
- <div class="kopf"><div><h1 id="titel">Bestellen</h1><p id="zusatz"></p></div><div class="preis" id="preis"></div></div>
+ <div class="kopf"><div><h1 id="titel">Bestellen</h1><p id="zusatz"></p><p id="info" hidden></p></div><div class="preis" id="preis"></div></div>
  <p class="meld gut" id="zurueck" hidden>Deine Angaben und Dateien sind schon da. <a id="weiter" href="#">Weiter zur Bezahlung</a> oder fang unten neu an.</p>
  <form id="f" novalidate>
   <fieldset><legend>Deine Daten</legend>
@@ -105,7 +105,7 @@ progress{grid-column:1/-1;width:100%;height:6px;appearance:none;border:0;border-
   <fieldset><legend>Prüfen und kaufen</legend>
    <div class="summe"><span id="sName"></span><b id="sPreis"></b><small>Gesamtpreis, weitere Kosten entstehen nicht</small></div>
    <label class="ja"><input type="checkbox" id="agb"><span>Ich akzeptiere die <a href="agb.html" target="_blank">AGB</a> und habe die <a href="widerruf.html" target="_blank">Widerrufsbelehrung</a> gelesen.</span></label>
-   <label class="ja"><input type="checkbox" id="sofort"><span><span id="sofortText"></span> <i>(freiwillig, sonst geht es erst nach 14 Tagen los)</i></span></label>
+   <label class="ja"><input type="checkbox" id="sofort"><span><span id="sofortText"></span> <i id="sofortHin">(freiwillig, sonst geht es erst nach 14 Tagen los)</i></span></label>
   </fieldset>
   <p class="meld rot" id="fehler" role="alert"></p>
   <button class="btn green" id="kaufen" type="submit">Kaufen</button>
@@ -121,8 +121,10 @@ const art=Object.hasOwn(PRODUKTE,q.get('produkt'))?q.get('produkt'):'mix', p=PRO
 const euro=p.preis.toLocaleString('de-DE')+' €', knopf='Jetzt kaufen';
 document.title=p.name+' – oskarshoota';
 $('titel').textContent=p.name;$('zusatz').textContent=beat||p.zusatz||'';if(beat&&p.zusatz)$('zusatz').textContent=beat+' · '+p.zusatz;
+if(p.info){$('info').textContent='✓ '+p.info.join('  ✓ ');$('info').hidden=false}
 $('preis').textContent=euro;$('kaufen').textContent=knopf;
 $('sName').textContent=beat?'Beat: '+beat:p.name+(p.zusatz?' ('+p.zusatz+')':'');$('sPreis').textContent=euro;$('sofortText').textContent=p.ohneDateien?EINWILLIGUNG.digital:EINWILLIGUNG.dienst;
+if(p.ohneDateien)$('sofortHin').textContent='(freiwillig, sonst wird der Download erst nach Ablauf der 14 Tage frei)';
 $('lTitel').hidden=!p.stems;$('lTermin').hidden=!p.termin;$('dateien').hidden=!!p.ohneDateien;$('wie').hidden=!!p.ohneDateien;$('lReferenz').hidden=!p.stems;
 if(p.termin){$('termin').min=new Date().toISOString().slice(0,10);$('dLegende').textContent='Audiodateien (optional)';$('lWunsch').firstChild.textContent='Was hast du vor? '}
 const mb=n=>(n/1048576).toLocaleString('de-DE',{maximumFractionDigits:1})+' MB';
@@ -168,7 +170,7 @@ $('f').addEventListener('submit',async e=>{e.preventDefault();if(beschaeftigt)re
  if(dateien.reduce((s,d)=>s+d.file.size,0)>MAX_GESAMT){zeig('Zusammen sind höchstens 3 GB möglich. Schick mir größere Projekte bitte als Link.');return}
  if(!$('agb').checked){zeig('Bitte akzeptiere die AGB und bestätige, dass du die Widerrufsbelehrung gelesen hast.');$('agb').focus({preventScroll:true});return}
  if(p.termin&&!$('sofort').checked&&(new Date(w('termin'))-Date.now())/864e5<FRIST_TAGE){zeig('Dein Wunschtermin liegt noch in der Widerrufsfrist. Setz bitte auch den zweiten Haken oder wähle einen Termin in mehr als 14 Tagen.');$('sofort').focus({preventScroll:true});return}
- const daten={produkt:art,agb:$('agb').checked,sofort:$('sofort').checked,name:w('name'),mail:w('mail'),telefon:w('telefon'),titel:beat||w('songtitel'),termin:w('termin'),bemerkungen:$('bemerkungen').value,wunsch:$('wunsch').value,referenz:w('referenz'),dateilink:w('dateilink'),dateien:dateien.map(d=>({name:d.file.name,groesse:d.file.size}))};
+ const daten={produkt:art,agb:$('agb').checked,sofort:$('sofort').checked,name:w('name'),mail:w('mail'),telefon:w('telefon'),beat:q.get('beat')||'',titel:beat||w('songtitel'),termin:w('termin'),bemerkungen:$('bemerkungen').value,wunsch:$('wunsch').value,referenz:w('referenz'),dateilink:w('dateilink'),dateien:dateien.map(d=>({name:d.file.name,groesse:d.file.size}))};
  const stempel=JSON.stringify(daten);
  beschaeftigt=true;$('kaufen').disabled=true;$('kaufen').textContent='Einen Moment …';
  try{

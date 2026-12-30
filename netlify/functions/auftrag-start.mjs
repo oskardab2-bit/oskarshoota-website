@@ -2,6 +2,7 @@
 import { randomUUID } from 'node:crypto';
 import { PRODUKTE, MAX_DATEIEN, MAX_ZEILEN, MAX_ZEICHEN, MAX_DATEI, MAX_GESAMT, ENDUNGEN, endung, zeilen, FRIST_TAGE } from '../../public/produkte.mjs';
 import { STAND } from '../lib/recht.mjs';
+import { beatListe } from '../lib/beats.mjs';
 import { bereit, link, speichern, unterschrift, json, fehler } from '../lib/speicher.mjs';
 
 const text = (v, max) => String(v ?? '').replace(/\r\n?/g, '\n').replace(/[\u0000-\u0008\u000b-\u001f]/g, '').trim().slice(0, max);
@@ -25,6 +26,11 @@ export default async req => {
     const t = text(b[f], MAX_ZEICHEN + 1);
     if (zeilen(t) > MAX_ZEILEN || t.length > MAX_ZEICHEN) return fehler(`Der Text ist zu lang. Möglich sind ${MAX_ZEILEN} Zeilen.`);
     a[f] = t;
+  }
+  if (b.produkt === 'beat') { // Titel und Nummer kommen von der Startseite, nicht vom Browser: sie stehen in der Lizenz
+    const beat = await beatListe(new URL(req.url).origin).then(l => l.find(x => x.id === b.beat) || l.find(x => x.titel === a.titel));
+    if (!beat) return fehler('Diesen Beat gibt es nicht mehr. Bitte wähle ihn auf der Startseite neu aus.');
+    a.beat = beat.id; a.titel = beat.titel;
   }
   const roh = Array.isArray(b.dateien) ? b.dateien : [];
   if (p.ohneDateien && roh.length) return fehler('Hier sind keine Dateien nötig.');

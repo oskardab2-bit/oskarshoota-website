@@ -28,3 +28,10 @@ Einrichtung:
 - Texte stehen in `netlify/lib/recht.mjs`. Nach Änderungen `node werkzeug/recht.mjs` ausführen, das baut `agb.html` und `widerruf.html` neu. Den Wortlaut der Widerrufsbelehrung nicht ändern, er ist das gesetzliche Muster (Anlage 1 zu Art. 246a EGBGB).
 - `public/widerrufen.html` und `netlify/functions/widerruf.mjs` sind die Widerrufsfunktion nach § 356a BGB.
 - Bestätigungen an Kunden gehen über Gmail. Dafür in Netlify `MAIL_USER` und `MAIL_APP_PASSWORT` (Google-App-Passwort) eintragen. Ohne diese Werte erinnert die Benachrichtigung daran, sie von Hand zu schicken.
+
+## Beats: automatischer Download
+
+- Nach der Zahlung bekommt der Käufer mp3 und Lizenz (PDF) auf der Dankeseite und per E-Mail. Ohne Zustimmung zur sofortigen Lieferung wird der Download erst nach der Widerrufsfrist frei.
+- Die mp3s liegen privat in R2 unter `beats/<YouTube-ID>.mp3`, nie in diesem öffentlichen Repo.
+- Neuer Beat auf der Startseite: mp3 unter https://oskarshoota.netlify.app/api/beats hochladen (der persönliche Link kommt per E-Mail an Oskar). Fehlt sie beim Kauf, bekommt Oskar eine Warnung mit Link zum Hochladen.
+- Lizenztext und Streamgrenze stehen in `netlify/lib/recht.mjs` (`LIZENZ`). Danach `node werkzeug/recht.mjs` ausführen.

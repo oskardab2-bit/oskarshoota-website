@@ -1,6 +1,7 @@
 // Schritt 2: Sind alle Dateien da? Dann Bezahlseite bei Stripe öffnen
 import { PRODUKTE } from '../../public/produkte.mjs';
 import { bereit, laden, speichern, groesse, stimmt, json, fehler } from '../lib/speicher.mjs';
+import { downloadSeite } from '../lib/beats.mjs';
 import { stripe } from '../lib/stripe.mjs';
 
 export default async req => {
@@ -22,7 +23,7 @@ export default async req => {
     line_items: [{ quantity: 1, price_data: { currency: 'eur', unit_amount: Math.round(p.preis * 100), product_data: { name, ...(p.zusatz ? { description: p.zusatz } : {}) } } }],
     payment_intent_data: { description: `${name} – ${a.name}`, statement_descriptor_suffix: 'OSKARSHOOTA', receipt_email: a.mail, metadata: { auftrag: a.id } },
     branding_settings: { display_name: 'oskarshoota', button_color: '#39ff14' },  // das Stripe-Konto gehört auch zum Big-Cartel-Shop
-    success_url: `${seite}/danke.html?nr=${a.id}`, cancel_url: `${seite}/bestellen.html?produkt=${a.produkt}&zurueck=1`,
+    success_url: a.produkt === 'beat' ? downloadSeite(seite, a.id) : `${seite}/danke.html?nr=${a.id}`, cancel_url: `${seite}/bestellen.html?produkt=${a.produkt}${a.beat ? `&beat=${a.beat}&titel=${encodeURIComponent(a.titel)}` : ''}&zurueck=1`,
   };
   // Karte bringt Apple Pay und Google Pay mit, customer_balance ist die Überweisung
   const arten = (process.env.ZAHLARTEN || 'card,paypal,klarna,customer_balance').split(',').map(x => x.trim());

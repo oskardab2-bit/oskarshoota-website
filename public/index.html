@@ -214,7 +214,7 @@ footer p{margin:0}
 <section class="band" id="beats">
  <div class="wrap">
   <div class="head">
-   <div><h2>Beats</h2><p class="lead">Type Beats von Hood Trap bis Afro. „Kaufen“ = Normal License (mp3) für 20 €. Datei und Lizenz bekommst du nach der Zahlung von mir per E-Mail. Full License und Exklusiv auf Anfrage.</p></div>
+   <div><h2>Beats</h2><p class="lead">Type Beats von Hood Trap bis Afro. „Kaufen“ = Normal License für 20 €: mp3 und Lizenz für bis zu 100.000 Streams, direkt nach der Zahlung zum Herunterladen. Full License und Exklusiv auf Anfrage.</p></div>
    <a class="btn ghost" href="https://www.youtube.com/@oskarshoota/videos">Alle Beats auf YouTube</a>
   </div>
   <div class="beats" id="beatList"></div>
@@ -281,7 +281,7 @@ footer p{margin:0}
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const WA='4917632614165',MAIL='Tontechnikdabrowski@gmail.com';
 const wa=t=>'https://wa.me/'+WA+'?text='+encodeURIComponent(t);
-const kauf=(id,titel)=>'bestellen.html?produkt='+id+(titel?'&titel='+encodeURIComponent(titel):'');
+const kauf=(id,b)=>'bestellen.html?produkt='+id+(b?'&beat='+b.id+'&titel='+encodeURIComponent(b.t):'');
 const mail=(s,t)=>'mailto:'+MAIL+'?subject='+encodeURIComponent(s)+'&body='+encodeURIComponent(t);
 
 const sessions=[
@@ -289,9 +289,9 @@ const sessions=[
  {id:'session6',n:'6 Stunden',p:185,f:['6 Std. Studiozeit','Recording mit Engineer','Studio in Dortmund'],hi:1,o:'Studio Session 6 Stunden – 185 €'},
  {id:'session9',n:'9 Stunden',p:250,f:['9 Std. Studiozeit','Recording mit Engineer','Studio in Dortmund'],o:'Studio Session 9 Stunden – 250 €'}];
 const services=[
- {id:'mix',n:'Mix & Master',p:100,u:'/ Track',f:['Vollständiger Mix','Stereo Mastering'],o:'Mix & Master – 100 € / Track'},
+ {id:'mix',n:'Mix & Master',p:100,u:'/ Track',f:['Vollständiger Mix','Stereo Mastering','Fertig innerhalb von 7 Tagen','3 Korrekturrunden'],o:'Mix & Master – 100 € / Track'},
  {id:'podcast',n:'Podcast',p:100,u:'',f:['Ton- & Videoaufnahme','4 Std. Aufnahmezeit inkl. Location','Sony a6400, Mikros von Neumann & Universal Audio','Mobil gegen Aufpreis'],o:'Podcast – 100 €'},
- {n:'Beats',p:20,u:'ab',f:['Normal License (mp3)','Full License','Exklusiv auf Anfrage'],link:'#beats',lt:'Beats ansehen'}];
+ {n:'Beats',p:20,u:'ab',f:['Normal License (mp3, bis 100.000 Streams)','Full License','Exklusiv auf Anfrage'],link:'#beats',lt:'Beats ansehen'}];
 const plugins=[
  {n:'ADLIPZ',p:19,u:'',f:['Adlib Rack, Reverse-Delay- & Reverse-Reverb-Riser','VST3 für Windows & Mac'],link:'https://oskardab.gumroad.com/l/uyzoij',lt:'Auf Gumroad kaufen',more:'https://takezaudio.netlify.app/adlipz/'},
  {n:'ROOMZ',p:19,u:'',f:['Schafft im Mix Platz für Vocals und Kick','VST3 & AU für Windows & Mac'],link:'https://oskardab.gumroad.com/l/sryuif',lt:'Auf Gumroad kaufen',more:'https://takezaudio.netlify.app/roomz/'}];
@@ -324,7 +324,7 @@ document.getElementById('plugins').innerHTML=plugins.map(s=>plan(s,'Plugin')).jo
 
 document.getElementById('beatList').innerHTML=beats.map(b=>`<article class="beat"><img src="beats/${esc(b.id)}.jpg" alt="" loading="lazy" width="320" height="180">
  <div class="in"><h3>${esc(b.t)}</h3><div class="row"><div class="price">20 €</div>
- <div class="mini"><a class="btn ghost" href="https://www.youtube.com/watch?v=${esc(b.id)}">Anhören</a><a class="btn" href="${esc(kauf('beat',b.t))}">Kaufen</a></div></div></div></article>`).join('');
+ <div class="mini"><a class="btn ghost" href="https://www.youtube.com/watch?v=${esc(b.id)}">Anhören</a><a class="btn" href="${esc(kauf('beat',b))}">Kaufen</a></div></div></div></article>`).join('');
 
 const sel=document.getElementById('fService');
 sel.innerHTML=[...sessions.map(s=>s.o),'Mix & Master – 100 € / Track','Podcast – 100 €','Beat-Lizenz – ab 20 €','EP / Album-Paket','Sonstiges'].map(o=>`<option>${esc(o)}</option>`).join('');

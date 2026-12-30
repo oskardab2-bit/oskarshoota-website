@@ -2,6 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
+<meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Danke – oskarshoota</title>
@@ -53,8 +54,14 @@ main{max-width:760px;margin:0 auto}main h1{font-size:clamp(32px,5vw,52px);font-w
 </nav>
 <div class="band"><main>
  <h1>Danke, dein Auftrag ist da.</h1>
+ <div id="beat" hidden>
+  <p id="bText" role="status">Einen Moment, deine Zahlung wird geprüft …</p>
+  <p id="bKnopf" hidden><a class="btn green" id="bMp3">mp3 herunterladen</a> <a class="btn ghost" id="bPdf">Lizenz (PDF)</a></p>
+ </div>
+ <div id="normal">
  <p>Bezahlt? Dann habe ich deine Angaben und Dateien und melde mich bei dir. Beleg und Bestätigung bekommst du per E-Mail.</p>
  <p>Du hast Überweisung gewählt? Dann lege ich los, sobald das Geld angekommen ist. Das dauert meistens ein bis zwei Werktage.</p>
+ </div>
  <p id="nr" hidden>Deine Auftragsnummer: <b></b></p>
  <p>Fehlt noch etwas? <a href="https://wa.me/4917632614165">Schreib mir per WhatsApp</a> oder an <a href="mailto:Tontechnikdabrowski@gmail.com">Tontechnikdabrowski@gmail.com</a>.</p>
  <p style="margin-top:28px"><a class="btn" href="index.html">Zur Startseite</a></p>
@@ -62,6 +69,18 @@ main{max-width:760px;margin:0 auto}main h1{font-size:clamp(32px,5vw,52px);font-w
 <!-- Benachrichtigung an Oskar: wird nur vom Server ausgefüllt (netlify/functions/stripe-webhook.mjs) -->
 <form name="auftrag" data-netlify="true" hidden><input type="hidden" name="subject"><input name="Angebot"><input name="Kunde"><input name="Betrag"><input name="Dateien"><input name="Beginn"><input name="Bestätigung"><input name="Auftrag"></form>
 <script>{const n=new URLSearchParams(location.search).get('nr');if(n&&/^[a-z0-9-]{10,40}$/.test(n)){const e=document.getElementById('nr');e.lastElementChild.textContent=n;e.hidden=false}}
+{const q=new URLSearchParams(location.search),e=i=>document.getElementById(i),n=q.get('nr'),u=q.get('u');
+if(n&&u){const api='/api/beat?id='+encodeURIComponent(n)+'&u='+encodeURIComponent(u);e('normal').hidden=true;e('beat').hidden=false;
+ e('bMp3').href=api+'&datei=mp3';e('bPdf').href=api+'&datei=lizenz';let mal=0;
+ const frag=async()=>{let j={};try{const r=await fetch(api);j=r.status===404?{stand:'weg'}:await r.json()}catch{}
+  const t=e('bText'),da=['frei','spaeter','fehlt'].includes(j.stand);e('bKnopf').hidden=!da;e('bMp3').hidden=j.stand!=='frei';
+  if(j.stand==='frei')t.textContent=j.titel+' gehört dir. Speichere die mp3 und die Lizenz bei dir. Den Link hast du auch per E-Mail.';
+  else if(j.stand==='spaeter')t.textContent='Danke für deine Zahlung! '+j.titel+' kannst du ab dem '+new Date(j.ab).toLocaleString('de-DE',{dateStyle:'long',timeStyle:'short'})+' Uhr hier herunterladen. Den Link hast du auch per E-Mail.';
+  else if(j.stand==='fehlt')t.textContent='Danke für deine Zahlung! Die mp3 zu '+j.titel+' lade ich so schnell wie möglich hoch. Du findest sie dann hier, den Link hast du auch per E-Mail.';
+  else if(j.stand==='weg')t.textContent='Dieser Download ist abgelaufen. Schreib mir, dann helfe ich dir.';
+  else if(++mal<40)setTimeout(frag,3000);
+  else t.textContent='Deine Zahlung ist noch nicht eingegangen. Bei Überweisung dauert das meistens ein bis zwei Werktage. Den Link zum Herunterladen bekommst du dann automatisch per E-Mail.'};
+ frag()}}
 try{Object.keys(sessionStorage).filter(k=>k.startsWith('bezahlen-')).forEach(k=>sessionStorage.removeItem(k))}catch{}</script>
 <footer>
  <div class="wrap">
