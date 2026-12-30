@@ -5,9 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>oskarshoota – Producer & Engineer</title>
 <meta name="description" content="oskarshoota – Producer & Engineer aus Dortmund. Studio Sessions, Mix & Master, Podcast-Aufnahmen und Beats. 1,5 Mio+ Streams.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600&family=Noto+Sans+JP:wght@700&display=swap" rel="stylesheet">
+<link href="fonts/fonts.css" rel="stylesheet">
 <style>
 /* VOICE: confident studio portfolio, clean like mixedbywewer, almost all white
    IDEA: a record crate – the work (covers) does the talking
@@ -141,6 +139,7 @@ footer{border-top:1px solid var(--line);padding:40px max(5vw,16px);font-size:14p
 footer .wrap{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap}
 footer h3{font-size:15px;color:var(--ink);margin-bottom:8px}
 footer p{margin:0}
+.hint{margin:0;font-size:13px;color:var(--mute)}
 @media(max-width:760px){.contact{grid-template-columns:1fr}}
 @media(max-width:600px){.two{grid-template-columns:1fr}nav .btn{display:none}.links{margin:0;width:100%;justify-content:space-between;gap:0}.links a{padding:10px 8px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 14px}.card h3{font-size:15px}}
 </style>
@@ -230,6 +229,10 @@ footer p{margin:0}
   <h3 class="sub">Services</h3>
   <div class="plans" id="services"></div>
   <p class="extra">EP- und Album-Pakete auf Anfrage.</p>
+  <h3 class="sub" id="plugins-titel">Plugins von Takez Audio</h3>
+  <p class="lead" style="margin:-10px 0 22px">Meine eigenen Plugins für Vocals und Beats. Alles dazu auf <a href="https://takezaudio.netlify.app/">takezaudio.netlify.app</a>.</p>
+  <div class="plans" id="plugins"></div>
+  <p class="extra">Je nach Land kommt bei Gumroad an der Kasse Mehrwertsteuer dazu.</p>
  </div>
 </section>
 
@@ -255,6 +258,7 @@ footer p{margin:0}
    <label>Service<select id="fService"></select></label>
    <label>Nachricht<textarea id="fMsg" placeholder="Was planst du? Links zu Demos, Anzahl Tracks …"></textarea></label>
    <button class="btn green" type="submit">Anfrage vorbereiten</button>
+   <p class="hint">Es wird nichts gespeichert. Deine Nachricht geht erst raus, wenn du sie per WhatsApp oder E-Mail abschickst. <a href="datenschutz.html">Datenschutz</a></p>
    <div class="out" id="out" aria-live="polite">
     <p id="outTxt"></p>
     <div class="cta"><a class="btn" id="outWa" href="#">Per WhatsApp senden</a><a class="btn ghost" id="outMail" href="#">Per E-Mail</a><button class="btn ghost" type="button" id="outCopy">Text kopieren</button></div>
@@ -267,6 +271,7 @@ footer p{margin:0}
  <div class="wrap">
   <div><h3>Impressum</h3><p>Tontechnik Dabrowski · Oskar Dabrowski<br>Idastraße 8, 44388 Dortmund<br>Tontechnikdabrowski@gmail.com · +49 176 32614165</p></div>
   <div><h3>oskarshoota</h3><p>Producer &amp; Engineer aus NRW<br>© 2026 Tontechnik Dabrowski</p></div>
+  <div><h3>Links</h3><p><a href="datenschutz.html">Datenschutz</a><br><a href="https://takezaudio.netlify.app/">Takez Audio Plugins</a></p></div>
  </div>
 </footer>
 
@@ -285,8 +290,10 @@ const sessions=[
 const services=[
  {n:'Mix & Master',p:100,u:'/ Track',f:['Vollständiger Mix','Stereo Mastering'],o:'Mix & Master – 100 € / Track'},
  {n:'Podcast',p:100,u:'',f:['Ton- & Videoaufnahme','4 Std. Aufnahmezeit inkl. Location','Sony a6400, Mikros von Neumann & Universal Audio','Mobil gegen Aufpreis'],o:'Podcast – 100 €'},
- {n:'Beats',p:20,u:'ab',f:['Normal License (mp3)','Full License','Exklusiv auf Anfrage'],link:'#beats',lt:'Beats ansehen'},
- {n:'Adlipz Plugin',p:19,u:'',f:['Adlib Rack, Reverse-Delay- & Reverse-Reverb-Riser','VST3 für Windows & Mac'],link:'https://oskardab.gumroad.com/l/uyzoij',lt:'Auf Gumroad kaufen'}];
+ {n:'Beats',p:20,u:'ab',f:['Normal License (mp3)','Full License','Exklusiv auf Anfrage'],link:'#beats',lt:'Beats ansehen'}];
+const plugins=[
+ {n:'ADLIPZ',p:19,u:'',f:['Adlib Rack, Reverse-Delay- & Reverse-Reverb-Riser','VST3 für Windows & Mac'],link:'https://oskardab.gumroad.com/l/uyzoij',lt:'Auf Gumroad kaufen',more:'https://takezaudio.netlify.app/adlipz/'},
+ {n:'ROOMZ',p:19,u:'',f:['Schafft im Mix Platz für Vocals und Kick','VST3 & AU für Windows & Mac'],link:'https://oskardab.gumroad.com/l/sryuif',lt:'Auf Gumroad kaufen',more:'https://takezaudio.netlify.app/roomz/'}];
 const beats=[
  {id:'K63HVMICBwY',t:'TommyN x Sampagne Type Beat – „du“'},
  {id:'VuRcPhzA69I',t:'Djunis x Pashanim Type Beat – „mehr Geld mehr Prada“'},
@@ -309,9 +316,10 @@ const plan=(x,kind)=>{
  return `<div class="plan${x.hi?' hi':''}"><h3>${esc(x.n)}</h3><div class="p">${pre}${x.p} €${post}</div>
  ${kind==='Studio Session'?`<span class="tag">≈ ${Math.round(x.p/parseInt(x.n))} € pro Stunde</span>`:''}
  <ul>${x.f.map(f=>`<li>${esc(f)}</li>`).join('')}</ul>
- ${x.link?`<a class="btn ghost" href="${esc(x.link)}">${esc(x.lt)}</a>`:`<div class="buy"><a class="btn${x.hi?' green':''}" href="${esc(pp(x.p))}">Jetzt kaufen · ${x.p} €</a><a class="ask" href="${esc(wa(txt))}" data-svc="${esc(x.o)}">Erst Fragen stellen</a></div>`}</div>`};
+ ${x.more?`<div class="buy"><a class="btn" href="${esc(x.link)}">${esc(x.lt)}</a><a class="ask" href="${esc(x.more)}">Anhören und mehr erfahren</a></div>`:x.link?`<a class="btn ghost" href="${esc(x.link)}">${esc(x.lt)}</a>`:`<div class="buy"><a class="btn${x.hi?' green':''}" href="${esc(pp(x.p))}">Jetzt kaufen · ${x.p} €</a><a class="ask" href="${esc(wa(txt))}" data-svc="${esc(x.o)}">Erst Fragen stellen</a></div>`}</div>`};
 document.getElementById('sessions').innerHTML=sessions.map(s=>plan(s,'Studio Session')).join('');
 document.getElementById('services').innerHTML=services.map(s=>plan(s,'Service')).join('');
+document.getElementById('plugins').innerHTML=plugins.map(s=>plan(s,'Plugin')).join('');
 
 document.getElementById('beatList').innerHTML=beats.map(b=>`<article class="beat"><img src="beats/${esc(b.id)}.jpg" alt="" loading="lazy" width="320" height="180">
  <div class="in"><h3>${esc(b.t)}</h3><div class="row"><div class="price">20 €</div>
