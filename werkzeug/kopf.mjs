@@ -1,7 +1,8 @@
 // Schutz-Köpfe für alle Seiten. Läuft bei jedem Deploy (netlify.toml) und erlaubt nur die Skripte, die wirklich in den Seiten stehen.
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { hash } from '../netlify/lib/schutz.mjs';
-const P = new URL('../public/', import.meta.url), skripte = new Set();
+// Der feste Eintrag ist das „Powered by Netlify“-Zeichen, das zum kostenlosen Tarif gehört
+const P = new URL('../public/', import.meta.url), skripte = new Set(["'sha256-BkKP2XO6WOEc3kXOiLr2ZoY83hamalKjPY9xBcbXVuw='"]);
 for (const f of readdirSync(P).filter(f => f.endsWith('.html'))) {
   const h = readFileSync(new URL(f, P), 'utf8');
   if (/<[^>]+\son[a-z]+\s*=/i.test(h.replace(/<script[\s\S]*?<\/script>/g, ''))) throw new Error(`${f}: onclick und Ähnliches wird vom Browser-Schutz blockiert`);
