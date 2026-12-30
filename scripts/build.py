@@ -44,6 +44,8 @@ if not tracks:
 refs, keep = [], set()
 for t in tracks:
     tid = t["uri"].split(":")[-1]
+    if not re.fullmatch(r"[A-Za-z0-9]{22}", tid):
+        continue
     rel = f"covers/{tid}.jpg"
     keep.add(f"{tid}.jpg")
     if not os.path.exists(f"{OUT}/{rel}"):

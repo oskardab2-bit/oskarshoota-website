@@ -66,8 +66,6 @@ main{max-width:760px;margin:0 auto}main h1{font-size:clamp(32px,5vw,52px);font-w
  <p>Fehlt noch etwas? <a href="https://wa.me/4917632614165">Schreib mir per WhatsApp</a> oder an <a href="mailto:Tontechnikdabrowski@gmail.com">Tontechnikdabrowski@gmail.com</a>.</p>
  <p style="margin-top:28px"><a class="btn" href="index.html">Zur Startseite</a></p>
 </main></div>
-<!-- Benachrichtigung an Oskar: wird nur vom Server ausgefüllt (netlify/functions/stripe-webhook.mjs) -->
-<form name="auftrag" data-netlify="true" hidden><input type="hidden" name="subject"><input name="Angebot"><input name="Kunde"><input name="Betrag"><input name="Dateien"><input name="Beginn"><input name="Bestätigung"><input name="Auftrag"></form>
 <script>{const n=new URLSearchParams(location.search).get('nr');if(n&&/^[a-z0-9-]{10,40}$/.test(n)){const e=document.getElementById('nr');e.lastElementChild.textContent=n;e.hidden=false}}
 {const q=new URLSearchParams(location.search),e=i=>document.getElementById(i),n=q.get('nr'),u=q.get('u');
 if(n&&u){const api='/api/beat?id='+encodeURIComponent(n)+'&u='+encodeURIComponent(u);e('normal').hidden=true;e('beat').hidden=false;

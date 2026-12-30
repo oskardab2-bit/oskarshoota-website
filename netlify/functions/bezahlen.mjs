@@ -2,12 +2,13 @@
 import { PRODUKTE } from '../../public/produkte.mjs';
 import { bereit, laden, speichern, groesse, stimmt, json, fehler } from '../lib/speicher.mjs';
 import { downloadSeite } from '../lib/beats.mjs';
+import { schutz, lies } from '../lib/schutz.mjs';
 import { stripe } from '../lib/stripe.mjs';
 
-export default async req => {
+export default schutz(async req => {
   if (req.method !== 'POST') return fehler('Nur POST', 405);
   if (!bereit()) return fehler('Die Bestellung ist gerade nicht möglich. Schreib mir bitte per WhatsApp.', 503);
-  let b; try { b = await req.json(); } catch { return fehler('Ungültige Anfrage'); }
+  const b = await lies(req); if (!b) return fehler('Ungültige Anfrage');
   if (!stimmt(b.id, 'kunde', b.u)) return fehler('Auftrag nicht gefunden.', 404);
   const a = await laden(`neu/${b.id}/auftrag.json`);
   if (!a) return fehler('Auftrag nicht gefunden oder abgelaufen.', 404);
@@ -37,5 +38,5 @@ export default async req => {
   }
   await speichern(`neu/${a.id}/auftrag.json`, { ...a, kunde, sitzung: c.id });
   return json({ url: c.url });
-};
+});
 export const config = { path: '/api/bezahlen', rateLimit: { windowLimit: 20, windowSize: 60, aggregateBy: ['ip', 'domain'] } };

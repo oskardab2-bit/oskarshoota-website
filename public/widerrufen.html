@@ -110,7 +110,6 @@ $('f').addEventListener('submit',async e=>{e.preventDefault();$('fehler').textCo
  $('kaufen').disabled=false});
 $('laden').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([b],{type:'text/plain;charset=utf-8'}));a.download='Eingangsbestaetigung-Widerruf.txt';a.click()};
 </script>
-<form name="widerruf" data-netlify="true" hidden><input type="hidden" name="subject"><input name="Name"><input name="E-Mail"><input name="Vertrag"><input name="Angaben"><input name="Eingang"><input name="Hinweis"></form>
 <footer>
  <div class="wrap">
   <div><h3>Impressum</h3><p>Tontechnik Dabrowski · Oskar Dabrowski<br>Idastraße 8, 44388 Dortmund<br>Tontechnikdabrowski@gmail.com · +49 176 32614165</p></div>
